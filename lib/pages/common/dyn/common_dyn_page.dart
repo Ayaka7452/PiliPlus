@@ -7,6 +7,7 @@ import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/extension/size_ext.dart';
 import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum DynType implements EnumWithLabel {
   repost('转发'),
