@@ -7,7 +7,7 @@ import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
-import 'package:PiliPlus/pages/home/view.dart';
+import 'package:PiliPlus/common/widgets/user_badge.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
@@ -43,9 +43,6 @@ class _MainAppState extends PopScopeState<MainApp>
   void initState() {
     super.initState();
     addObserverMobile(this);
-    if (Platform.isMacOS) {
-      HardwareKeyboard.instance.addHandler(_handleKeyEvent);
-    }
     if (PlatformUtils.isDesktop) {
       WindowController.instance.init();
       TrayController.instance.init();
@@ -81,7 +78,6 @@ class _MainAppState extends PopScopeState<MainApp>
     addObserverMobile(this);
     _mainController
       ..checkUnreadDynamic()
-      ..checkDefaultSearch(true)
       ..checkUnread(_mainController.useBottomNav);
     super.didPopNext();
   }
@@ -97,16 +93,12 @@ class _MainAppState extends PopScopeState<MainApp>
     if (state == AppLifecycleState.resumed) {
       _mainController
         ..checkUnreadDynamic()
-        ..checkDefaultSearch(true)
         ..checkUnread(_mainController.useBottomNav);
     }
   }
 
   @override
   void dispose() {
-    if (Platform.isMacOS) {
-      HardwareKeyboard.instance.removeHandler(_handleKeyEvent);
-    }
     if (PlatformUtils.isDesktop) {
       WindowController.instance.dispose();
       TrayController.instance.dispose();
@@ -115,13 +107,6 @@ class _MainAppState extends PopScopeState<MainApp>
     PiliScheme.listener?.cancel();
     GStorage.close();
     super.dispose();
-  }
-
-  bool _handleKeyEvent(KeyEvent event) {
-    return event is KeyDownEvent &&
-        event.logicalKey == LogicalKeyboardKey.keyR &&
-        HardwareKeyboard.instance.isMetaPressed &&
-        _mainController.refreshRecommendations();
   }
 
   @pragma('vm:prefer-inline')
@@ -140,8 +125,7 @@ class _MainAppState extends PopScopeState<MainApp>
         _mainController
           ..setIndex(0)
           ..barOffset?.value = 0.0
-          ..showBottomBar?.value = true
-          ..setSearchBar();
+          ..showBottomBar?.value = true;
       } else {
         _onBack();
       }

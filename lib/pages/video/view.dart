@@ -40,9 +40,6 @@ import 'package:PiliPlus/pages/video/introduction/ugc/widgets/season.dart'
     as ugc;
 import 'package:PiliPlus/pages/video/member/controller.dart';
 import 'package:PiliPlus/pages/video/member/view.dart';
-import 'package:PiliPlus/pages/video/related/view.dart';
-import 'package:PiliPlus/pages/video/reply/controller.dart';
-import 'package:PiliPlus/pages/video/reply/view.dart';
 import 'package:PiliPlus/pages/video/view_point/view.dart';
 import 'package:PiliPlus/pages/video/widgets/header_control.dart';
 import 'package:PiliPlus/pages/video/widgets/intro_layout.dart';
@@ -89,7 +86,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   final heroTag = Get.arguments['heroTag'];
 
   late final VideoDetailController videoDetailController;
-  late final VideoReplyController _videoReplyController;
   PlPlayerController? plPlayerController;
 
   // intro ctr
@@ -139,8 +135,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     return pgcIntroController.pgcItem.hasEpisodesOrSeasons;
   }
 
-  final videoReplyPanelKey = GlobalKey();
-  final videoRelatedKey = GlobalKey();
   final videoIntroKey = GlobalKey();
 
   @override
@@ -155,13 +149,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
     if (videoDetailController.removeSafeArea) {
       hideSystemBar();
-    }
-
-    if (videoDetailController.showReply) {
-      _videoReplyController = Get.put(
-        VideoReplyController(heroTag: heroTag),
-        tag: heroTag,
-      );
     }
 
     videoSourceInit();
@@ -597,8 +584,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                       controller: videoDetailController.tabCtr,
                       children: [
                         videoIntro(isHorizontal: false, needCtr: false),
-                        if (videoDetailController.showReply)
-                          videoReplyPanel(isNested: true),
                         if (_shouldShowSeasonPanel) seasonPanel,
                       ],
                     ),
@@ -810,7 +795,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                           width: introWidth,
                           height: maxHeight,
                         ),
-                        if (videoDetailController.showReply) videoReplyPanel(),
                         if (_shouldShowSeasonPanel) seasonPanel,
                       ],
                     ),
@@ -869,8 +853,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                           child: tabBarView(
                             controller: videoDetailController.tabCtr,
                             children: [
-                              if (videoDetailController.showReply)
-                                videoReplyPanel(),
                               if (_shouldShowSeasonPanel) seasonPanel,
                             ],
                           ),
@@ -905,8 +887,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       return childSplit(Style.aspectRatio16x9);
     }
     final introHeight = maxHeight - height - padding.top;
-    final showIntro =
-        videoDetailController.isUgc && videoDetailController.showRelatedVideo;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -930,7 +910,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                   child: videoIntro(
                     width: width,
                     height: introHeight,
-                    needRelated: false,
                     needCtr: false,
                   ),
                 ),
@@ -948,10 +927,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   buildTabBar(
-                    introText: '相关视频',
-                    showIntro: videoDetailController.isFileSource
-                        ? true
-                        : showIntro,
+                    
+                    showIntro: videoDetailController.isFileSource,
                   ),
                   Expanded(
                     child: tabBarView(
@@ -959,21 +936,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                       children: [
                         if (videoDetailController.isFileSource)
                           localIntroPanel()
-                        else if (showIntro)
-                          KeepAliveWrapper(
-                            child: CustomScrollView(
-                              key: const PageStorageKey(CommonIntroController),
-                              controller:
-                                  videoDetailController.effectiveIntroScrollCtr,
-                              slivers: [
-                                RelatedVideoPanel(
-                                  key: videoRelatedKey,
-                                  heroTag: heroTag,
-                                ),
-                              ],
-                            ),
-                          ),
-                        if (videoDetailController.showReply) videoReplyPanel(),
                         if (_shouldShowSeasonPanel) seasonPanel,
                       ],
                     ),
@@ -988,40 +950,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   }
 
   Widget get childWhenDisabledAlmostSquare => Obx(() {
-    final isFullScreen = this.isFullScreen;
-    return SimpleScaffold(
-      appBar: removeAppBar(isFullScreen)
-          ? null
-          : SimpleAppBar(
-              height: padding.top,
-              brightness: colorScheme.brightness,
-            ),
-      body: Padding(
-        padding: isFullScreen
-            ? EdgeInsets.zero
-            : padding.copyWith(top: 0, bottom: 0),
-        child: childWhenDisabledAlmostSquareInner(isFullScreen),
-      ),
-    );
-  });
-
-  Widget childWhenDisabledAlmostSquareInner(bool isFullScreen) {
-    if (enableVerticalExpand) {
-      return Obx(
-        () {
-          if (videoDetailController.isVertical.value && !isPortrait) {
-            return childSplit(9 / 16);
-          }
-
-          return _childWhenDisabledAlmostSquareInner(isFullScreen);
-        },
-      );
-    }
-
-    return _childWhenDisabledAlmostSquareInner(isFullScreen);
-  }
-
-  Widget _childWhenDisabledAlmostSquareInner(bool isFullScreen) {
     final shouldShowSeasonPanel = _shouldShowSeasonPanel;
     final double height = maxHeight / 2.5;
     final videoHeight = isFullScreen
@@ -1058,15 +986,12 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                           child: videoIntro(
                             width: () {
                               double flex = 1;
-                              if (videoDetailController.showReply) flex++;
                               if (shouldShowSeasonPanel) flex++;
                               return maxWidth / flex;
                             }(),
                             height: bottomHeight,
                           ),
                         ),
-                        if (videoDetailController.showReply)
-                          Expanded(child: videoReplyPanel()),
                         if (shouldShowSeasonPanel) Expanded(child: seasonPanel),
                       ],
                     ),
@@ -1302,7 +1227,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     final tabs = [
       if (showIntro)
         videoDetailController.isFileSource ? '离线视频' : introText ?? '简介',
-      if (videoDetailController.showReply) '评论',
       if (_shouldShowSeasonPanel) '播放列表',
     ];
     if (videoDetailController.tabCtr.length != tabs.length) {
@@ -1340,8 +1264,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                 text == '简介' ||
                 text == '相关视频') {
               videoDetailController.introScrollCtr?.animToTop();
-            } else if (text.startsWith('评论')) {
-              _videoReplyController.animateToTop();
             }
           }
 
@@ -1351,24 +1273,13 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             animToTop();
           }
         },
-        tabs: tabs.map((text) {
-          if (text == '评论') {
-            return Obx(() {
-              final count = _videoReplyController.count.value;
-              return Tab(
-                child: Text(
-                  '评论${count == -1 ? '' : ' ${NumUtils.numFormat(count)}'}',
-                  softWrap: false,
-                  overflow: .visible,
-                ),
-              );
-            });
-          } else {
-            return Tab(
-              child: Text(text, softWrap: false, overflow: .visible),
-            );
-          }
-        }).toList(),
+        tabs: tabs
+            .map(
+              (text) => Tab(
+                child: Text(text, softWrap: false, overflow: .visible),
+              ),
+            )
+            .toList(),
       );
     }
 
@@ -1620,7 +1531,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         SliverPadding(
           padding: EdgeInsets.only(top: 7, bottom: padding.bottom + 100),
           sliver: LocalIntroPanel(
-            key: videoRelatedKey,
             heroTag: heroTag,
           ),
         ),
@@ -1632,7 +1542,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     double? width,
     double? height,
     bool? isHorizontal,
-    bool needRelated = true,
     bool needCtr = true,
   }) {
     if (videoDetailController.isFileSource) {
@@ -1656,22 +1565,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             isPortrait: isPortrait,
             isHorizontal: isHorizontal ?? width! / height! >= kScreenRatio,
           ),
-          if (needRelated && videoDetailController.showRelatedVideo) ...[
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.only(
-                  top: Style.safeSpace,
-                ),
-                child: Divider(
-                  height: 1,
-                  indent: 12,
-                  endIndent: 12,
-                  color: colorScheme.outline.withValues(alpha: .08),
-                ),
-              ),
-            ),
-            RelatedVideoPanel(key: videoRelatedKey, heroTag: heroTag),
-          ],
         ] else
           PgcIntroPage(
             key: videoIntroKey,
@@ -1831,8 +1724,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     );
   }
 
-  Widget videoReplyPanel({bool isNested = false}) => VideoReplyPanel(
-    key: videoReplyPanelKey,
     isNested: isNested,
     heroTag: heroTag,
   );

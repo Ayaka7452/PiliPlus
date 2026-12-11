@@ -2,18 +2,13 @@ import 'package:PiliPlus/http/constants.dart';
 
 abstract final class Api {
   // 推荐视频
-  static const String recommendListApp =
       '${HttpString.appBaseUrl}/x/v2/feed/index';
-  static const String recommendListWeb =
       '/x/web-interface/wbi/index/top/feed/rcmd';
 
   // APP端不感兴趣、取消不感兴趣
-  static const String feedDislike = '${HttpString.appBaseUrl}/x/feed/dislike';
-  static const String feedDislikeCancel =
       '${HttpString.appBaseUrl}/x/feed/dislike/cancel';
 
   // 热门视频
-  static const String hotList = '/x/web-interface/popular';
 
   // 视频流
   // https://github.com/SocialSisterYi/bilibili-API-collect/blob/master/docs/video/videostream_url.md
@@ -155,7 +150,6 @@ abstract final class Api {
   static const String moveToview = '/x/v2/history/toview/move';
 
   // 视频详情页 相关视频
-  static const String relatedList = '/x/web-interface/archive/related';
 
   // 查询用户与自己关系_仅查关注
   static const String relation = '/x/relation';
@@ -170,23 +164,17 @@ abstract final class Api {
 
   // 评论列表
   // https://api.bilibili.com/x/v2/reply/main?csrf=6e22efc1a47225ea25f901f922b5cfdd&mode=3&oid=254175381&pagination_str=%7B%22offset%22:%22%22%7D&plat=1&seek_rpid=0&type=11
-  static const String replyList = '/x/v2/reply';
 
   // 楼中楼
-  static const String replyReplyList = '/x/v2/reply/reply';
 
   // 评论点赞
-  static const String likeReply = '/x/v2/reply/action';
 
-  static const String hateReply = '/x/v2/reply/hate';
 
   // 发表评论
   // https://github.com/SocialSisterYi/bilibili-API-collect/blob/master/docs/comment/action.md
-  static const String replyAdd = '/x/v2/reply/add';
 
   // 删除评论
   // https://github.com/SocialSisterYi/bilibili-API-collect/blob/master/docs/comment/action.md
-  static const String replyDel = '/x/v2/reply/del';
 
   // 用户(被)关注数、投稿数
   // https://api.bilibili.com/x/relation/stat?vmid=697166795
@@ -673,11 +661,8 @@ abstract final class Api {
   static const String sendMsg = '${HttpString.tUrl}/web_im/v1/web_im/send_msg';
 
   /// 排行榜
-  static const String getRankApi = "/x/web-interface/ranking/v2";
 
-  static const String pgcRank = "/pgc/web/rank/list";
 
-  static const String pgcSeasonRank = "/pgc/season/rank/web/list";
 
   /// 取消订阅-播单
   static const String unfavFolder = '/x/v3/fav/folder/unfav';
@@ -745,7 +730,6 @@ abstract final class Api {
 
   static const String addFavArticle = '/x/article/favorites/add';
 
-  static const String replyTop = '/x/v2/reply/top';
 
   static const String getCoin = '${HttpString.accountBaseUrl}/site/getCoin';
 
@@ -754,13 +738,11 @@ abstract final class Api {
 
   static const String pgcTimeline = '/pgc/web/timeline';
 
-  static const String searchTrending = '/x/v2/search/trending/ranking';
 
   static const String setTopDyn = '/x/dynamic/feed/space/set_top';
 
   static const String rmTopDyn = '/x/dynamic/feed/space/rm_top';
 
-  static const String searchRecommend =
       '${HttpString.appBaseUrl}/x/v2/search/recommend';
 
   static const String articleInfo = '/x/article/viewinfo';
@@ -851,19 +833,12 @@ abstract final class Api {
 
   static const String likeTopic = '/x/topic/like';
 
-  static const String pgcReviewL = '/pgc/review/long/list';
 
-  static const String pgcReviewS = '/pgc/review/short/list';
 
-  static const String pgcReviewLike = '/pgc/review/action/like';
 
-  static const String pgcReviewDislike = '/pgc/review/action/dislike';
 
-  static const String pgcReviewPost = '/pgc/review/short/post';
 
-  static const String pgcReviewMod = '/pgc/review/short/modify';
 
-  static const String pgcReviewDel = '/pgc/review/short/del';
 
   static const String topicPubSearch =
       '${HttpString.appBaseUrl}/x/topic/pub/search';
@@ -953,12 +928,9 @@ abstract final class Api {
   static const String superChatMsg =
       '${HttpString.liveBaseUrl}/av/v1/SuperChat/getMessageList';
 
-  static const String popularSeriesOne = '/x/web-interface/popular/series/one';
 
-  static const String popularSeriesList =
       '/x/web-interface/popular/series/list';
 
-  static const String popularPrecious = '/x/web-interface/popular/precious';
 
   static const String userRealName = '/x/member/app/up/realname';
 
@@ -995,10 +967,8 @@ abstract final class Api {
 
   static const String editDyn = '/x/dynamic/feed/edit/dyn';
 
-  static const String replyInteraction =
       '/x/v2/reply/subject/interaction-status';
 
-  static const String replySubjectModify = '/x/v2/reply/subject/modify';
 
   static const String videoshot = '/x/player/videoshot';
 
@@ -1012,7 +982,6 @@ abstract final class Api {
 
   static const String sortFollowTag = '/x/relation/tags/update_sort';
 
-  static const String replyReport = '/x/v2/reply/report';
 
   static const String dynReaction = '/x/polymer/web-dynamic/v1/detail/reaction';
 

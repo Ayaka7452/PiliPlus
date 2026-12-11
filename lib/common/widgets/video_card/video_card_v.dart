@@ -5,7 +5,6 @@ import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/stat/stat.dart';
 import 'package:PiliPlus/common/widgets/video_popup_menu.dart';
 import 'package:PiliPlus/http/search.dart';
-import 'package:PiliPlus/models/home/rcmd/result.dart';
 import 'package:PiliPlus/models/model_rec_video_item.dart';
 import 'package:PiliPlus/models_new/video/video_detail/dimension.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
@@ -40,11 +39,6 @@ class VideoCardV extends StatelessWidget {
         var cid = videoItem.cid;
         bool isVertical = false;
         Dimension? dimension;
-        if (videoItem is RcmdVideoItemAppModel) {
-          if (videoItem.uri case final uri?) {
-            isVertical = uri.isVerticalFromUri;
-          }
-        }
         if (cid == null) {
           if (await SearchHttp.ab2cWithDimension(aid: videoItem.aid, bvid: bvid)
               case final res?) {
@@ -238,24 +232,6 @@ class VideoCardV extends StatelessWidget {
             type: .danmaku,
             value: videoItem.stat.danmu,
           ),
-        ],
-        if (videoItem is RcmdVideoItemModel) ...[
-          const Spacer(),
-          Text.rich(
-            maxLines: 1,
-            TextSpan(
-              style: TextStyle(
-                fontSize: theme.textTheme.labelSmall!.fontSize,
-                color: theme.colorScheme.outline.withValues(alpha: 0.8),
-              ),
-              text: DateFormatUtils.dateFormat(
-                videoItem.pubdate,
-                short: shortFormat,
-                long: longFormat,
-              ),
-            ),
-          ),
-          const SizedBox(width: 2),
         ],
       ],
     );

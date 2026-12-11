@@ -16,16 +16,13 @@ import 'package:PiliPlus/pages/fan/view.dart';
 import 'package:PiliPlus/pages/follow/view.dart';
 import 'package:PiliPlus/pages/follow_type/followed/view.dart';
 import 'package:PiliPlus/pages/live/view.dart';
-import 'package:PiliPlus/pages/rank/view.dart';
 import 'package:PiliPlus/pages/subscription_detail/view.dart';
-import 'package:PiliPlus/pages/video/reply_reply/view.dart';
 import 'package:PiliPlus/utils/bili_utils.dart';
 import 'package:PiliPlus/utils/desktop/window_controller.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/parse_string.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
-import 'package:PiliPlus/utils/reply_scheme_helper.dart';
 import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:PiliPlus/utils/url_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
@@ -155,7 +152,6 @@ abstract final class PiliScheme {
             // bilibili://video/12345678?dm_progress=123000&cid=12345678&dmid=12345678
             // bilibili://video/{aid}/?comment_root_id=***&comment_secondary_id=***
             final queryParameters = uri.queryParameters;
-            final (rootRpId, secondRpId) = parseCommentId(queryParameters);
             final aid = uriDigitRegExp.firstMatch(path)?.group(1);
             final bvid = IdUtils.bvRegex.firstMatch(path)?.group(0);
             if (aid != null || bvid != null) {
@@ -167,8 +163,6 @@ abstract final class PiliScheme {
                   cid: int.parse(cid),
                   progress: _videoProgress(queryParameters),
                   off: off,
-                  rootRpId: rootRpId,
-                  secondRpId: secondRpId,
                 );
               } else {
                 videoPush(
@@ -176,8 +170,6 @@ abstract final class PiliScheme {
                   bvid,
                   off: off,
                   progress: _videoProgress(queryParameters),
-                  rootRpId: rootRpId,
-                  secondRpId: secondRpId,
                 );
               }
               return true;
@@ -228,65 +220,6 @@ abstract final class PiliScheme {
               return true;
             }
             return false;
-          case 'comment':
-            if (path.startsWith("/detail/") || path.startsWith("/msg_fold/")) {
-              // bilibili://comment/detail/17/832703053858603029/238686570016/?subType=0&anchor=238686628816&showEnter=1&extraIntentId=0&scene=1&enterName=%E6%9F%A5%E7%9C%8B%E5%8A%A8%E6%80%81%E8%AF%A6%E6%83%85&enterUri=bilibili://following/detail/832703053858603029
-              // bilibili://comment/msg_fold/1/22222/33333/11111/?enterUri=bilibili://video/22222 //(aid)
-              // bilibili://comment/msg_fold/11/22222/33333/11111/?enterUri=bilibili://following/detail/44444 (dynId)
-              final pathSegs = uri.pathSegments;
-              final queryParams = uri.queryParameters;
-              final type = int.parse(pathSegs[1]); // business_id
-              final oid = pathSegs[2]; // subject_id
-              final rootRpId = int.parse(pathSegs[3]); // root_id // target_id
-              final anchor = queryParams['anchor']; // comment_secondary_id
-              final secondRpId = anchor != null ? int.tryParse(anchor) : null;
-              if (BiliUtils.isDynOrArticle(type)) {
-                String? dynId;
-                if (type == 17) {
-                  dynId = oid;
-                } else {
-                  final enterUri = queryParams['enterUri'];
-                  if (enterUri != null) {
-                    dynId = uriDigitRegExp.firstMatch(enterUri)?.group(1);
-                  }
-                  if (dynId == null) return false;
-                }
-                PageUtils.pushDynFromId(
-                  id: dynId,
-                  rootRpId: rootRpId,
-                  secondRpId: secondRpId,
-                );
-              } else {
-                if (type == 1) {
-                  videoPush(
-                    int.parse(oid),
-                    null,
-                    rootRpId: rootRpId,
-                    secondRpId: secondRpId,
-                  );
-                } else {
-                  // TODO:
-                  final enterUri = queryParams['enterUri'];
-                  VideoReplyReplyPanel.toReply(
-                    oid: int.parse(oid),
-                    rootId: rootRpId,
-                    rpId: secondRpId,
-                    type: type,
-                    uri: enterUri != null
-                        ? Uri.parse(enterUri)
-                        : const [11, 16, 17].contains(type)
-                        ? Uri(
-                            scheme: 'bilibili',
-                            host: 'following',
-                            path: 'detail/$oid',
-                          )
-                        : null,
-                  );
-                }
-              }
-              return true;
-            }
-            return false;
           case 'following':
             // businessId == 17 => dynId == oid
             // bilibili://following/detail/832703053858603029 (dynId)
@@ -302,20 +235,6 @@ abstract final class PiliScheme {
                 off: off,
               );
               return true;
-            }
-            if ((oid != null || BiliUtils.isDynOrArticle(businessId)) &&
-                path.startsWith("/detail/")) {
-              final queryParameters = uri.queryParameters;
-              final dynId = uriDigitRegExp.firstMatch(path)?.group(1);
-              final (rootRpId, secondRpId) = parseCommentId(queryParameters);
-              if (dynId != null && rootRpId != null) {
-                PageUtils.pushDynFromId(
-                  id: dynId,
-                  rootRpId: rootRpId,
-                  secondRpId: secondRpId,
-                );
-                return true;
-              }
             }
             return _onPushDynDetail(uri, off);
           case 'album':
@@ -391,14 +310,6 @@ abstract final class PiliScheme {
               SimpleScaffold(
                 appBar: AppBar(title: const Text('直播')),
                 body: const ViewSafeArea(child: LivePage()),
-              ),
-            );
-            return true;
-          case 'rank':
-            Get.to(
-              SimpleScaffold(
-                appBar: AppBar(title: const Text('排行榜')),
-                body: const ViewSafeArea(child: RankPage()),
               ),
             );
             return true;
@@ -690,15 +601,12 @@ abstract final class PiliScheme {
         if (res.isNotEmpty) {
           final queryParameters = uri.queryParameters;
           final part = queryParameters['p'];
-          final (rootRpId, secondRpId) = parseCommentId(queryParameters);
           videoPush(
             res.av,
             res.bv,
             off: off,
             progress: _videoProgress(queryParameters),
             part: part,
-            rootRpId: rootRpId,
-            secondRpId: secondRpId,
           );
           return true;
         }
@@ -771,37 +679,6 @@ abstract final class PiliScheme {
             parameters: {'id': id},
             off: off,
           );
-          return true;
-        }
-        launchURL();
-        return false;
-      case 'comment':
-        // https://www.bilibili.com/h5/comment/sub?oid=123456&pageType=1&root=87654321
-        // https://www.bilibili.com/h5/comment/sub?oid=***&pageType=***&root=***&comment_secondary_id=***
-        final queryParameters = uri.queryParameters;
-        final oid = queryParameters['oid'];
-        final root = queryParameters['root'];
-        final pageType = queryParameters['pageType'];
-        final commentSecondaryId = queryParameters[secondRpIdKey];
-        if (oid != null && root != null) {
-          final rootRpId = int.tryParse(root);
-          final secondRpId = commentSecondaryId != null
-              ? int.tryParse(commentSecondaryId)
-              : null;
-          if (BiliUtils.isDynOrArticle(pageType)) {
-            PageUtils.pushDynFromId(
-              id: oid,
-              rootRpId: rootRpId,
-              secondRpId: secondRpId,
-            );
-          } else {
-            videoPush(
-              int.parse(oid),
-              null,
-              rootRpId: rootRpId,
-              secondRpId: secondRpId,
-            );
-          }
           return true;
         }
         launchURL();
@@ -888,14 +765,11 @@ abstract final class PiliScheme {
     String? id = uriDigitRegExp.firstMatch(uri.path)?.group(1);
     final queryParameters = uri.queryParameters;
     final isRid = queryParameters['type'] == '2';
-    final (rootRpId, secondRpId) = parseCommentId(queryParameters);
     if (id != null) {
       PageUtils.pushDynFromId(
         id: isRid ? null : id,
         rid: isRid ? id : null,
         off: off,
-        rootRpId: rootRpId,
-        secondRpId: secondRpId,
       );
       return true;
     }
@@ -925,8 +799,6 @@ abstract final class PiliScheme {
     bool off = false,
     int? progress, // milliseconds
     String? part,
-    int? rootRpId,
-    int? secondRpId,
   }) async {
     try {
       aid ??= IdUtils.bv2av(bvid!);
@@ -951,9 +823,6 @@ abstract final class PiliScheme {
           progress: progress,
           off: off,
           dimension: res!.dimension,
-          // title: res.title,
-          rootRpId: rootRpId,
-          secondRpId: secondRpId,
         );
       }
     } catch (e) {

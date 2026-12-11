@@ -72,7 +72,6 @@ class ActionPanel extends StatelessWidget {
             onPressed: () => PageUtils.pushDynDetail(
               item,
               isPush: true,
-              viewComment: true,
             ),
             icon: Icon(
               FontAwesomeIcons.comment,

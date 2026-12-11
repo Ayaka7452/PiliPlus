@@ -5,9 +5,6 @@ import 'dart:ui' as ui;
 
 import 'package:PiliPlus/build_config.dart';
 import 'package:PiliPlus/common/constants.dart';
-import 'package:PiliPlus/grpc/bilibili/main/community/reply/v1.pb.dart'
-    show ReplyInfo;
-import 'package:PiliPlus/pages/my_reply/view.dart';
 import 'package:PiliPlus/pages/search/controller.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/device_utils.dart';
@@ -35,7 +32,6 @@ abstract final class ConfigArchive {
   static const String settingFileName = 'setting.json';
   static const String accountFileName = 'account.json';
   static const String blacklistFileName = 'blacklist.json';
-  static const String replyFileName = 'reply.json';
   static const String searchFileName = 'search.json';
   static const String fontFileName = FontUtils.kFontName;
 
@@ -57,11 +53,6 @@ abstract final class ConfigArchive {
       ..add(ArchiveFile.string(settingFileName, GStorage.exportAllSettings()))
       ..add(ArchiveFile.string(accountFileName, _exportAccount()))
       ..add(ArchiveFile.string(blacklistFileName, _exportBlacklist()));
-
-    final reply = _exportReply();
-    if (reply != null) {
-      zip.add(ArchiveFile.string(replyFileName, reply));
-    }
 
     if (FontUtils.fontFile.existsSync()) {
       zip.add(
@@ -137,7 +128,6 @@ abstract final class ConfigArchive {
     await apply(settingFileName, _importSettings);
     await apply(accountFileName, Accounts.importJsonAccount);
     await apply(blacklistFileName, _importBlacklist);
-    await apply(replyFileName, _importReply);
     await apply(searchFileName, _importSearch);
 
     if (archive.find(fontFileName) case final file?) {
@@ -203,13 +193,6 @@ abstract final class ConfigArchive {
 
   static String _exportBlacklist() => jsonEncode(Pref.blackMids.toList());
 
-  static String? _exportReply() {
-    final box = GStorage.reply;
-    if (box == null) return null;
-    return jsonEncode(
-      box.values.map((e) => ReplyInfo.fromBuffer(e).toProto3Json()).toList(),
-    );
-  }
 
   static String _exportSearch() {
     final list = GStorage.historyWord.get(_searchCacheKey);
@@ -233,7 +216,6 @@ abstract final class ConfigArchive {
       settingFileName,
       accountFileName,
       blacklistFileName,
-      if (GStorage.reply != null) replyFileName,
       searchFileName,
       if (FontUtils.fontFile.existsSync()) fontFileName,
     ],
@@ -256,11 +238,6 @@ abstract final class ConfigArchive {
     Pref.blackMids = set;
   }
 
-  static void _importReply(List<dynamic> list) {
-    final box = GStorage.reply;
-    if (box == null) return;
-    box.putAll(MyReply.json2ReplyProto(list));
-  }
 
   static void _importSearch(List<dynamic> list) {
     final history = List<String>.from(list);

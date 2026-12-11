@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/grpc/bilibili/main/community/reply/v1.pb.dart'
-    show ReplyInfo;
 import 'package:PiliPlus/http/api.dart';
 import 'package:PiliPlus/http/browser_ua.dart';
 import 'package:PiliPlus/http/constants.dart';
@@ -10,15 +9,9 @@ import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/account_type.dart';
 import 'package:PiliPlus/models/common/video/video_type.dart';
-import 'package:PiliPlus/models/home/rcmd/result.dart';
-import 'package:PiliPlus/models/model_hot_video_item.dart';
 import 'package:PiliPlus/models/model_rec_video_item.dart';
 import 'package:PiliPlus/models/pgc_lcf.dart';
 import 'package:PiliPlus/models/video/play/url.dart';
-import 'package:PiliPlus/models_new/pgc/pgc_rank/pgc_rank_item_model.dart';
-import 'package:PiliPlus/models_new/popular/popular_precious/data.dart';
-import 'package:PiliPlus/models_new/popular/popular_series_list/list.dart';
-import 'package:PiliPlus/models_new/popular/popular_series_one/data.dart';
 import 'package:PiliPlus/models_new/triple/pgc_triple.dart';
 import 'package:PiliPlus/models_new/triple/ugc_triple.dart';
 import 'package:PiliPlus/models_new/video/video_ai_conclusion/data.dart';
@@ -32,7 +25,6 @@ import 'package:PiliPlus/utils/app_sign.dart';
 import 'package:PiliPlus/utils/extension/string_ext.dart';
 import 'package:PiliPlus/utils/global_data.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
-import 'package:PiliPlus/utils/recommend_filter.dart';
 import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -47,192 +39,6 @@ import 'package:protobuf/protobuf.dart';
 abstract final class VideoHttp {
   static RegExp zoneRegExp = RegExp(Pref.banWordForZone, caseSensitive: false);
   static bool enableFilter = zoneRegExp.pattern.isNotEmpty;
-
-  // 首页推荐视频
-  //
-  // [desktop] 为 true 时沿用同一个公开网页接口，改用哔哩哔哩官方 Windows
-  // 客户端（Electron 版）首页实际发送的参数组合：plat=1、feed_version=V1、
-  // fresh_type 表示操作类型（0 初次 / 3 刷新 / 4 加载更多）、x_num 与 y_num
-  // 为可视网格的行列数、pc_wx_install 等标记。参数取自该客户端自身渲染层的
-  // 请求代码，不涉及私有接口与设备指纹。
-  static Future<LoadingState<List<RcmdVideoItemModel>>> rcmdVideoList({
-    required int ps,
-    required int freshIdx,
-    bool desktop = false,
-  }) async {
-    final Map<String, Object> params;
-    if (desktop) {
-      params = <String, Object>{
-        'plat': 1,
-        'feed_version': 'V1',
-        'ps': ps,
-        'fresh_idx': freshIdx,
-        // 0 初次进入、3 下拉刷新、4 加载更多
-        'fresh_type': freshIdx == 0 ? 0 : 4,
-        'x_num': 3,
-        'y_num': 4,
-        'pc_wx_install': 0,
-        'pc_wx_gm_install': 0,
-      };
-    } else {
-      params = <String, Object>{
-        'version': 1,
-        'feed_version': 'V8',
-        'homepage_ver': 1,
-        'ps': ps,
-        'fresh_idx': freshIdx,
-        'brush': freshIdx,
-        'fresh_type': 4,
-      };
-    }
-    final res = await Request().get(
-      Api.recommendListWeb,
-      queryParameters: await WbiSign.makSign(params),
-    );
-    if (res.data['code'] == 0) {
-      List<RcmdVideoItemModel> list = <RcmdVideoItemModel>[];
-      for (final i in res.data['data']['item']) {
-        //过滤掉live与ad，以及拉黑用户
-        if (_filterWebRcmd(i)) continue;
-        final videoItem = RcmdVideoItemModel.fromJson(i);
-        if (!RecommendFilter.filterWithExempt(videoItem)) {
-          list.add(videoItem);
-        }
-      }
-      return Success(list);
-    } else {
-      return Error(res.data['message']);
-    }
-  }
-
-  static bool _filterWebRcmd(dynamic i) {
-    if (i['goto'] != 'av') return true;
-    if (i['owner'] != null &&
-        GlobalData().blackMids.contains(i['owner']['mid'])) {
-      return true;
-    }
-    return false;
-  }
-
-  static bool _filterAppRcmd(dynamic i) {
-    if (i['card_goto'] == 'ad_av' ||
-        i['card_goto'] == 'ad_web_s' ||
-        i['ad_info'] != null ||
-        i['can_play'] != 1) {
-      return true;
-    }
-    if (i['args'] != null &&
-        GlobalData().blackMids.contains(i['args']['up_id'])) {
-      return true;
-    }
-    if (enableFilter &&
-        i['args']?['tname'] != null &&
-        zoneRegExp.hasMatch(i['args']['tname'])) {
-      return true;
-    }
-    return false;
-  }
-
-  // 添加额外的loginState变量模拟未登录状态
-  static Future<LoadingState<List<RcmdVideoItemAppModel>>> rcmdVideoListApp({
-    required int freshIdx,
-  }) async {
-    final params = {
-      'build': 8430300,
-      'c_locale': 'zh_CN',
-      'channel': 'master',
-      'column': 2,
-      'device': 'phone',
-      'device_name': 'android',
-      'device_type': 0,
-      'disable_rcmd': 0,
-      'flush': 8,
-      'fnval': 976,
-      'fnver': 0,
-      'force_host': 2, //使用https
-      'fourk': 1,
-      'guidance': 1,
-      'https_url_req': 1,
-      'idx': freshIdx,
-      'mobi_app': 'android_i',
-      'network': 'wifi',
-      'platform': 'android',
-      'player_net': 1,
-      'pull': freshIdx == 0 ? 'true' : 'false',
-      'qn': 32,
-      'recsys_mode': 0,
-      's_locale': 'zh_CN',
-      'splash_id': '',
-      'statistics': Constants.statisticsApp,
-      'voice_balance': 0,
-    };
-    final res = await Request().get(
-      Api.recommendListApp,
-      queryParameters: params,
-      options: Options(
-        headers: {
-          'buvid': Accounts.get(.recommend).buvid,
-          'fp_local': '1111111111111111111111111111111111111111111111111111111111111111',
-          'fp_remote': '1111111111111111111111111111111111111111111111111111111111111111',
-          'session_id': '11111111',
-          'env': 'prod',
-          'app-key': 'android_hd',
-          'User-Agent': Constants.userAgent,
-          'x-bili-trace-id': Constants.traceId,
-          'x-bili-aurora-eid': '',
-          'x-bili-aurora-zone': '',
-          'bili-http-engine': 'cronet',
-        },
-      ),
-    );
-    if (res.data['code'] == 0) {
-      final list = <RcmdVideoItemAppModel>[];
-      for (final i in res.data['data']['items']) {
-        // 屏蔽推广和拉黑用户
-        if (_filterAppRcmd(i)) continue;
-        final videoItem = RcmdVideoItemAppModel.fromJson(i);
-        if (!RecommendFilter.filterWithExempt(videoItem)) {
-          list.add(videoItem);
-        }
-      }
-      return Success(list);
-    } else {
-      return Error(res.data['message']);
-    }
-  }
-
-  static bool _filterHotAndRank(dynamic i) {
-    if (GlobalData().blackMids.contains(i['owner']['mid'])) return false;
-    if (RecommendFilter.filterTitle(i['title'])) return false;
-    if (RecommendFilter.filterLikeRatio(i['stat']['like'], i['stat']['view'])) {
-      return false;
-    }
-    if (enableFilter && i['tname'] != null && zoneRegExp.hasMatch(i['tname'])) {
-      return false;
-    }
-    return true;
-  }
-
-  // 最热视频
-  static Future<LoadingState<List<HotVideoItemModel>>> hotVideoList({
-    required int pn,
-    required int ps,
-  }) async {
-    final res = await Request().get(
-      Api.hotList,
-      queryParameters: {'pn': pn, 'ps': ps},
-    );
-    if (res.data['code'] == 0) {
-      return Success(
-        (res.data['data']['list'] as List)
-            .where(_filterHotAndRank)
-            .map((e) => HotVideoItemModel.fromJson(e))
-            .toList(),
-      );
-    } else {
-      return Error(res.data['message']);
-    }
-  }
 
   // 视频流
   @pragma('vm:notify-debugger-on-exception')
@@ -400,27 +206,6 @@ abstract final class VideoHttp {
     }
   }
 
-  // 相关视频
-  static Future<LoadingState<List<HotVideoItemModel>?>> relatedVideoList({
-    required String bvid,
-  }) async {
-    final res = await Request().get(
-      Api.relatedList,
-      queryParameters: {'bvid': bvid},
-    );
-    if (res.data['code'] == 0) {
-      final items = (res.data['data'] as List?)
-          ?.whereNotBlocked((e) => e['owner']?['mid'])
-          .map((i) => HotVideoItemModel.fromJson(i));
-      final list = RecommendFilter.applyFilterToRelatedVideos
-          ? items?.where((i) => !RecommendFilter.filterAll(i)).toList()
-          : items?.toList();
-      return Success(list);
-    } else {
-      return Error(res.data['message']);
-    }
-  }
-
   // 获取点赞/投币/收藏状态 pgc
   static Future<LoadingState<PgcLCF>> pgcLikeCoinFav({
     required Object epId,
@@ -554,141 +339,6 @@ abstract final class VideoHttp {
       return const Success(null);
     } else {
       return Error(res.data is String ? res.data : res.data['message']);
-    }
-  }
-
-  // 推送不感兴趣反馈
-  static Future<LoadingState<void>> feedDislike({
-    required String goto,
-    required int id,
-    int? reasonId,
-    int? feedbackId,
-  }) async {
-    if (Accounts.get(AccountType.recommend).accessKey.isNullOrEmpty) {
-      return const Error('请退出账号后重新登录');
-    }
-    assert((reasonId != null) ^ (feedbackId != null));
-    final res = await Request().get(
-      Api.feedDislike,
-      queryParameters: {
-        'goto': goto,
-        'id': id,
-        'reason_id': ?reasonId,
-        'feedback_id': ?feedbackId,
-        'build': 1,
-        'mobi_app': 'android',
-      },
-    );
-    if (res.data['code'] == 0) {
-      return const Success(null);
-    } else {
-      return Error(res.data['message']);
-    }
-  }
-
-  // 推送不感兴趣取消
-  static Future<LoadingState<void>> feedDislikeCancel({
-    required String goto,
-    required int id,
-    int? reasonId,
-    int? feedbackId,
-  }) async {
-    if (Accounts.get(AccountType.recommend).accessKey.isNullOrEmpty) {
-      return const Error('请退出账号后重新登录');
-    }
-    final res = await Request().get(
-      Api.feedDislikeCancel,
-      queryParameters: {
-        'goto': goto,
-        'id': id,
-        'reason_id': ?reasonId,
-        'feedback_id': ?feedbackId,
-        'build': 1,
-        'mobi_app': 'android',
-      },
-    );
-    if (res.data['code'] == 0) {
-      return const Success(null);
-    } else {
-      return Error(res.data['message']);
-    }
-  }
-
-  // 发表评论 replyAdd
-
-  // type	num	评论区类型代码	必要	类型代码见表
-  // oid	num	目标评论区id	必要
-  // root	num	根评论rpid	非必要	二级评论以上使用
-  // parent	num	父评论rpid	非必要	二级评论同根评论id 大于二级评论为要回复的评论id
-  // message	str	发送评论内容	必要	最大1000字符
-  // plat	num	发送平台标识	非必要	1：web端 2：安卓客户端  3：ios客户端  4：wp客户端
-  static Future<LoadingState<ReplyInfo?>> replyAdd({
-    required int type,
-    required int oid,
-    required String message,
-    int? root,
-    int? parent,
-    List? pictures,
-    bool syncToDynamic = false,
-    Map<String, int>? atNameToMid,
-  }) async {
-    final data = {
-      'type': type,
-      'oid': oid,
-      if (root != null && root != 0) 'root': root,
-      if (parent != null && parent != 0) 'parent': parent,
-      'message': message,
-      if (atNameToMid?.isNotEmpty == true)
-        'at_name_to_mid': jsonEncode(atNameToMid), // {"name":uid}
-      if (pictures != null) 'pictures': jsonEncode(pictures),
-      if (syncToDynamic) 'sync_to_dynamic': 1,
-      'csrf': Accounts.main.csrf,
-    };
-    final res = await Request().post(
-      Api.replyAdd,
-      data: data,
-      options: Options(contentType: Headers.formUrlEncodedContentType),
-    );
-    if (res.data['code'] == 0) {
-      try {
-        final replyInfo = RequestUtils.replyCast(res.data['data']['reply']);
-        GStorage.reply?.put(
-          replyInfo.id.toString(),
-          (replyInfo.deepCopy()
-                ..unknownFields.clear()
-                ..clearTrackInfo())
-              .writeToBuffer(),
-        );
-        return Success(replyInfo);
-      } catch (e, s) {
-        Utils.reportError(e, s);
-        return const Success(null);
-      }
-    } else {
-      return Error(res.data['message']);
-    }
-  }
-
-  static Future<LoadingState<void>> replyDel({
-    required int type, //replyType
-    required int oid,
-    required int rpid,
-  }) async {
-    final res = await Request().post(
-      Api.replyDel,
-      data: {
-        'type': type, //type.index
-        'oid': oid,
-        'rpid': rpid,
-        'csrf': Accounts.main.csrf,
-      },
-      options: Options(contentType: Headers.formUrlEncodedContentType),
-    );
-    if (res.data['code'] == 0) {
-      GStorage.reply?.delete(rpid.toString());
-      return const Success(null);
-    } else {
-      return const Error('请退出账号后重新登录');
     }
   }
 
@@ -943,72 +593,6 @@ abstract final class VideoHttp {
     return null;
   }
 
-  // 视频排行
-  static Future<LoadingState<List<HotVideoItemModel>>> getRankVideoList(
-    int rid,
-  ) async {
-    final res = await Request().get(
-      Api.getRankApi,
-      queryParameters: await WbiSign.makSign({'rid': rid, 'type': 'all'}),
-    );
-    if (res.data['code'] == 0) {
-      return Success(
-        (res.data['data']['list'] as List)
-            .where(_filterHotAndRank)
-            .map((e) => HotVideoItemModel.fromJson(e))
-            .toList(),
-      );
-    } else {
-      return Error(res.data['message']);
-    }
-  }
-
-  // pgc 排行
-  static Future<LoadingState<List<PgcRankItemModel>?>> pgcRankList({
-    int day = 3,
-    required int seasonType,
-  }) async {
-    final res = await Request().get(
-      Api.pgcRank,
-      queryParameters: await WbiSign.makSign({
-        'day': day,
-        'season_type': seasonType,
-      }),
-    );
-    if (res.data['code'] == 0) {
-      return Success(
-        (res.data['result']?['list'] as List?)
-            ?.map((e) => PgcRankItemModel.fromJson(e))
-            .toList(),
-      );
-    } else {
-      return Error(res.data['message']);
-    }
-  }
-
-  // pgc season 排行
-  static Future<LoadingState<List<PgcRankItemModel>?>> pgcSeasonRankList({
-    int day = 3,
-    required int seasonType,
-  }) async {
-    final res = await Request().get(
-      Api.pgcSeasonRank,
-      queryParameters: await WbiSign.makSign({
-        'day': day,
-        'season_type': seasonType,
-      }),
-    );
-    if (res.data['code'] == 0) {
-      return Success(
-        (res.data['data']?['list'] as List?)
-            ?.map((e) => PgcRankItemModel.fromJson(e))
-            .toList(),
-      );
-    } else {
-      return Error(res.data['message']);
-    }
-  }
-
   static Future<LoadingState<VideoNoteData>> getVideoNoteList({
     dynamic oid,
     dynamic uperMid,
@@ -1027,81 +611,6 @@ abstract final class VideoHttp {
     );
     if (res.data['code'] == 0) {
       return Success(VideoNoteData.fromJson(res.data['data']));
-    } else {
-      return Error(res.data['message']);
-    }
-  }
-
-  static Future<LoadingState<List<PopularSeriesListItem>?>>
-  popularSeriesList() async {
-    final res = await Request().get(
-      Api.popularSeriesList,
-      queryParameters: await WbiSign.makSign({'web_location': 333.934}),
-      options: Options(
-        headers: const {
-          'user-agent': BrowserUa.pc,
-          'origin': HttpString.baseUrl,
-          'referer': 'https://www.bilibili.com/v/popular/weekly',
-        },
-      ),
-    );
-    if (res.data['code'] == 0) {
-      return Success(
-        (res.data['data']?['list'] as List<dynamic>?)
-            ?.map(
-              (e) => PopularSeriesListItem.fromJson(e as Map<String, dynamic>),
-            )
-            .toList(),
-      );
-    } else {
-      return Error(res.data['message']);
-    }
-  }
-
-  static Future<LoadingState<PopularSeriesOneData>> popularSeriesOne({
-    required int number,
-  }) async {
-    final res = await Request().get(
-      Api.popularSeriesOne,
-      queryParameters: await WbiSign.makSign({
-        'number': number,
-        'web_location': 333.934,
-      }),
-      options: Options(
-        headers: {
-          'user-agent': BrowserUa.pc,
-          'origin': HttpString.baseUrl,
-          'referer': 'https://www.bilibili.com/v/popular/weekly?num=$number',
-        },
-      ),
-    );
-    if (res.data['code'] == 0) {
-      return Success(PopularSeriesOneData.fromJson(res.data['data']));
-    } else {
-      return Error(res.data['message']);
-    }
-  }
-
-  static Future<LoadingState<PopularPreciousData>> popularPrecious({
-    required int page,
-  }) async {
-    final res = await Request().get(
-      Api.popularPrecious,
-      queryParameters: await WbiSign.makSign({
-        'page_size': 100,
-        'page': page,
-        'web_location': 333.934,
-      }),
-      options: Options(
-        headers: const {
-          'user-agent': BrowserUa.pc,
-          'origin': HttpString.baseUrl,
-          'referer': 'https://www.bilibili.com/v/popular/history',
-        },
-      ),
-    );
-    if (res.data['code'] == 0) {
-      return Success(PopularPreciousData.fromJson(res.data['data']));
     } else {
       return Error(res.data['message']);
     }

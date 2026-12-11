@@ -42,7 +42,6 @@ class AuthorPanel extends StatelessWidget {
   final Future<LoadingState> Function(bool isPrivate, Object dynId)?
   onSetPubSetting;
   final VoidCallback? onEdit;
-  final ValueChanged<int>? onSetReplySubject;
 
   const AuthorPanel({
     super.key,
@@ -54,7 +53,6 @@ class AuthorPanel extends StatelessWidget {
     this.onBlock,
     this.onSetPubSetting,
     this.onEdit,
-    this.onSetReplySubject,
   });
 
   @override
@@ -414,74 +412,6 @@ class AuthorPanel extends StatelessWidget {
                     leading: const Icon(Icons.vertical_align_top, size: 19),
                     title: Text(
                       '${moduleAuthor.isTop == true ? '取消' : ''}置顶',
-                      style: theme.textTheme.titleSmall!,
-                    ),
-                  ),
-                if (onSetReplySubject != null)
-                  ListTile(
-                    onTap: () async {
-                      Get.back();
-                      final res = await ReplyHttp.replyInteraction(
-                        oid: item.basic!.commentIdStr!,
-                        type: commentType!,
-                      );
-                      if (res case Success(:final response)) {
-                        if (context.mounted) {
-                          showDialog(
-                            context: context,
-                            builder: (context) {
-                              final selection = response.upReplySelection;
-                              final enableSelection = selection.status == 1;
-
-                              final reply = response.upReply;
-                              final enableReply = reply.status == 1;
-
-                              return SimpleDialog(
-                                clipBehavior: .hardEdge,
-                                contentPadding: const .symmetric(vertical: 12),
-                                children: [
-                                  ListTile(
-                                    dense: true,
-                                    enabled: selection.canModify,
-                                    title: Text(
-                                      '${enableSelection ? '停止' : '开启'}评论精选',
-                                      style: const TextStyle(fontSize: 14),
-                                    ),
-                                    onTap: () {
-                                      Get.back();
-                                      onSetReplySubject!(
-                                        enableSelection ? 2 : 1,
-                                      );
-                                    },
-                                  ),
-                                  ListTile(
-                                    dense: true,
-                                    enabled: reply.canModify,
-                                    title: Text(
-                                      '${enableReply ? '关闭' : '恢复'}评论',
-                                      style: const TextStyle(fontSize: 14),
-                                    ),
-                                    onTap: () {
-                                      Get.back();
-                                      onSetReplySubject!(enableReply ? 3 : 4);
-                                    },
-                                  ),
-                                ],
-                              );
-                            },
-                          );
-                        }
-                      } else {
-                        res.toast();
-                      }
-                    },
-                    minLeadingWidth: 0,
-                    leading: const Icon(
-                      Icons.mark_unread_chat_alt_outlined,
-                      size: 19,
-                    ),
-                    title: Text(
-                      '互动设置',
                       style: theme.textTheme.titleSmall!,
                     ),
                   ),

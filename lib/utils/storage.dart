@@ -22,7 +22,6 @@ abstract final class GStorage {
   static late final Box<dynamic> setting;
   static late final Box<dynamic> video;
   static late final Box<int> watchProgress;
-  static late final Box<Uint8List>? reply;
 
   static Future<void> init() async {
     Hive.init(path.join(appSupportDirPath, 'hive'));
@@ -64,17 +63,6 @@ abstract final class GStorage {
       ).then((res) => watchProgress = res),
     ]);
 
-    if (Pref.saveReply) {
-      reply = await Hive.openBox<Uint8List>(
-        'reply',
-        keyComparator: _intStrDescKeyComparator,
-        compactionStrategy: (entries, deletedEntries) {
-          return deletedEntries > 10;
-        },
-      );
-    } else {
-      reply = null;
-    }
   }
 
   static String exportAllSettings() {
@@ -117,7 +105,6 @@ abstract final class GStorage {
       video.compact(),
       Accounts.account.compact(),
       watchProgress.compact(),
-      ?reply?.compact(),
     ]);
   }
 
@@ -130,7 +117,6 @@ abstract final class GStorage {
       video.close(),
       Accounts.account.close(),
       watchProgress.close(),
-      ?reply?.close(),
     ]);
   }
 
@@ -143,7 +129,6 @@ abstract final class GStorage {
       video.clear(),
       Accounts.clear(),
       watchProgress.clear(),
-      ?reply?.clear(),
     ]);
   }
 

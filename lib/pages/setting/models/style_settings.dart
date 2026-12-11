@@ -15,11 +15,9 @@ import 'package:PiliPlus/common/widgets/stateful_builder.dart';
 import 'package:PiliPlus/models/common/bar_hide_type.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
 import 'package:PiliPlus/models/common/dynamic/up_panel_position.dart';
-import 'package:PiliPlus/models/common/home_tab_type.dart';
 import 'package:PiliPlus/models/common/member/tab_type.dart';
 import 'package:PiliPlus/models/common/mine_tab_type.dart';
 import 'package:PiliPlus/models/common/msg/msg_unread_type.dart';
-import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/models/common/theme/theme_color_type.dart';
 import 'package:PiliPlus/models/common/theme/theme_type.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
@@ -110,102 +108,6 @@ List<SettingsModel> get styleSettings => [
     setKey: SettingBoxKey.mainTabBarView,
     defaultVal: false,
     needReboot: true,
-  ),
-  if (PlatformUtils.isDesktop)
-    const SwitchModel(
-      title: '首页显示刷新按钮',
-      leading: Icon(Icons.refresh),
-      setKey: SettingBoxKey.showRefreshFAB,
-      defaultVal: true,
-      needReboot: true,
-    ),
-  NormalModel(
-    title: '页面过渡动画',
-    leading: const Icon(Icons.animation),
-    getSubtitle: () => '当前：${Pref.pageTransition.name}',
-    onTap: _showTransitionDialog,
-  ),
-  const SwitchModel(
-    title: '优化平板导航栏',
-    leading: Icon(Icons.auto_fix_high),
-    setKey: SettingBoxKey.optTabletNav,
-    defaultVal: true,
-    needReboot: true,
-  ),
-  const SwitchModel(
-    title: 'MD3样式底栏',
-    subtitle: 'Material You设计规范底栏，关闭可变窄',
-    leading: Icon(Icons.design_services_outlined),
-    setKey: SettingBoxKey.enableMYBar,
-    defaultVal: true,
-    needReboot: true,
-  ),
-  const SwitchModel(
-    title: '悬浮底栏',
-    leading: Icon(MdiIcons.soundbar),
-    setKey: SettingBoxKey.floatingNavBar,
-    defaultVal: false,
-    needReboot: true,
-  ),
-  SwitchModel(
-    title: '显示粉丝勋章',
-    leading: const Icon(MdiIcons.medalOutline),
-    setKey: SettingBoxKey.showMedal,
-    defaultVal: true,
-    onChanged: (value) => GlobalData().showMedal = value,
-  ),
-  SwitchModel(
-    title: '展示头像/评论/动态装饰',
-    leading: const Icon(MdiIcons.stickerCircleOutline),
-    setKey: SettingBoxKey.showDecorate,
-    defaultVal: true,
-    onChanged: (value) => PendantAvatar.showDecorate = value,
-  ),
-  SwitchModel(
-    title: '点击表情显示 Tooltip',
-    leading: const Icon(Icons.emoji_emotions_outlined),
-    setKey: SettingBoxKey.enableEmoteTooltip,
-    defaultVal: false,
-    onChanged: (value) => enableEmoteTooltip = value,
-  ),
-  NormalModel(
-    leading: const Icon(Icons.calendar_view_week_outlined),
-    title: '列表宽度（dp）限制',
-    getSubtitle: () =>
-        '当前: 主页${Pref.recommendCardWidth.toInt()}dp 其他${Pref.smallCardWidth.toInt()}dp，屏幕宽度:${MediaQuery.widthOf(Get.context!).toPrecision(2)}dp。宽度越小列数越多。',
-    onTap: _showCardWidthDialog,
-  ),
-  const SwitchModel(
-    title: '播放页移除安全边距',
-    leading: Icon(Icons.fit_screen_outlined),
-    setKey: SettingBoxKey.removeSafeArea,
-    defaultVal: false,
-  ),
-  const SwitchModel(
-    title: '视频播放页使用深色主题',
-    leading: Icon(Icons.dark_mode_outlined),
-    setKey: SettingBoxKey.darkVideoPage,
-    defaultVal: false,
-  ),
-  SwitchModel(
-    title: '动态页启用瀑布流',
-    subtitle: '关闭会显示为单列',
-    leading: const Icon(Icons.view_array_outlined),
-    setKey: SettingBoxKey.dynamicsWaterfallFlow,
-    defaultVal: Pref.horizontalScreen,
-    needReboot: true,
-  ),
-  PopupModel(
-    title: '动态页UP主显示位置',
-    leading: const Icon(Icons.person_outlined),
-    value: () => Pref.upPanelPosition,
-    items: UpPanelPosition.values,
-    onSelected: (value, setState) {
-      GStorage.setting
-          .put(SettingBoxKey.upPanelPosition, value.index)
-          .whenComplete(setState);
-      SmartDialog.showToast('重启生效');
-    },
   ),
   const SwitchModel(
     title: '动态页显示所有已关注UP主',
@@ -376,48 +278,10 @@ List<SettingsModel> get styleSettings => [
     getSubtitle: () =>
         '当前显示：${Pref.mineTabs.map((item) => item.label).join('、')}',
   ),
-  PopupModel(
-    leading: const Icon(Icons.home_outlined),
-    title: '默认启动页',
-    value: () => Pref.defaultHomePage,
-    items: NavigationBarType.values,
-    onSelected: (value, setState) {
-      GStorage.setting
-          .put(SettingBoxKey.defaultHomePage, value.index)
-          .whenComplete(setState);
-      SmartDialog.showToast('重启生效');
-    },
-  ),
   const NormalModel(
     title: '滑动动画弹簧参数',
     leading: Icon(Icons.chrome_reader_mode_outlined),
     onTap: _showSpringDialog,
-  ),
-  NormalModel(
-    onTap: (context, setState) => Get.toNamed(
-      '/barSetting',
-      arguments: {
-        'key': SettingBoxKey.tabBarSort,
-        'defaultBars': HomeTabType.values,
-        'title': '首页标签页',
-      },
-    ),
-    title: '首页标签页',
-    subtitle: '删除或调换首页标签页',
-    leading: const Icon(Icons.toc_outlined),
-  ),
-  NormalModel(
-    onTap: (context, setState) => Get.toNamed(
-      '/barSetting',
-      arguments: {
-        'key': SettingBoxKey.navBarSort,
-        'defaultBars': NavigationBarType.values,
-        'title': 'Navbar',
-      },
-    ),
-    title: 'Navbar编辑',
-    subtitle: '删除或调换Navbar',
-    leading: const Icon(Icons.toc_outlined),
   ),
   SwitchModel(
     title: '返回时直接退出',

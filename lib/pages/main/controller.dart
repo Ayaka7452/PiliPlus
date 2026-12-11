@@ -1,16 +1,13 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/grpc/dyn.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/msg.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
-import 'package:PiliPlus/models/common/home_tab_type.dart';
 import 'package:PiliPlus/models/common/msg/msg_unread_type.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/dynamics/controller.dart';
-import 'package:PiliPlus/pages/home/controller.dart';
 import 'package:PiliPlus/pages/mine/view.dart';
 import 'package:PiliPlus/services/account_service.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
@@ -47,9 +44,6 @@ class MainController extends GetxController
   late int _lastCheckDynamicAt = 0;
   late bool hasDyn = false;
   late final dynamicController = Get.putOrFind(DynamicsController.new);
-
-  late bool hasHome = false;
-  late final homeController = Get.putOrFind(HomeController.new);
 
   late final disableLikeMsg = Pref.disableLikeMsg;
   late DynamicBadgeMode msgBadgeMode = Pref.msgBadgeMode;
@@ -109,12 +103,9 @@ class MainController extends GetxController
       }
     }
 
-    hasHome = navigationBars.contains(NavigationBarType.home);
     if (msgBadgeMode != DynamicBadgeMode.hidden) {
-      if (hasHome) {
-        lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
-        queryUnreadMsg();
-      }
+      lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
+      queryUnreadMsg();
     }
   }
 
@@ -169,7 +160,6 @@ class MainController extends GetxController
 
   Future<void> queryUnreadMsg([bool isChangeType = false]) async {
     if (!accountService.isLogin.value ||
-        !hasHome ||
         msgUnReadTypes.isEmpty ||
         msgBadgeMode == DynamicBadgeMode.hidden) {
       clearUnreadMsg();
@@ -225,44 +215,13 @@ class MainController extends GetxController
   }
 
   void setNavBarConfig() {
-    List<int>? navBarSort =
-        (GStorage.setting.get(SettingBoxKey.navBarSort) as List?)?.fromCast();
-    late final List<NavigationBarType> navigationBars;
-    if (navBarSort == null || navBarSort.isEmpty) {
-      navigationBars = NavigationBarType.values;
-    } else {
-      navigationBars = navBarSort
-          .map(NavigationBarType.values.elementAt)
-          .toList();
-    }
-    this.navigationBars = navigationBars;
-    final defPage = Pref.defaultHomePage;
-    selectedIndex.value = math.max(0, navigationBars.indexOf(defPage));
-  }
-
-  void checkDefaultSearch([bool shouldCheck = false]) {
-    if (hasHome && homeController.enableSearchWord) {
-      if (shouldCheck &&
-          navigationBars[selectedIndex.value] != NavigationBarType.home) {
-        return;
-      }
-      int now = DateTime.now().millisecondsSinceEpoch;
-      if (now - homeController.lateCheckSearchAt >= _period) {
-        homeController
-          ..lateCheckSearchAt = now
-          ..querySearchDefault();
-      }
-    }
+    navigationBars = NavigationBarType.values;
+    selectedIndex.value = 0;
   }
 
   void checkUnread([bool shouldCheck = false]) {
     if (accountService.isLogin.value &&
-        hasHome &&
         msgBadgeMode != DynamicBadgeMode.hidden) {
-      if (shouldCheck &&
-          navigationBars[selectedIndex.value] != NavigationBarType.home) {
-        return;
-      }
       int now = DateTime.now().millisecondsSinceEpoch;
       if (now - lastCheckUnreadAt >= _period) {
         lastCheckUnreadAt = now;
@@ -299,10 +258,7 @@ class MainController extends GetxController
       } else {
         controller.jumpToPage(value);
       }
-      if (currentNav == NavigationBarType.home) {
-        checkDefaultSearch();
-        checkUnread();
-      } else if (currentNav == NavigationBarType.dynamics) {
+      if (currentNav == NavigationBarType.dynamics) {
         setDynCount();
       }
     } else {
@@ -312,36 +268,17 @@ class MainController extends GetxController
           'topOrRefresh',
           const Duration(milliseconds: 500),
           () => switch (currentNav) {
-            .home => homeController.showRefresh(),
             .dynamics => dynamicController.showRefresh(),
             .mine => null,
           },
         );
       } else {
-        if (currentNav == NavigationBarType.home) {
-          homeController.toTopOrRefresh();
-        } else if (currentNav == NavigationBarType.dynamics) {
+        if (currentNav == NavigationBarType.dynamics) {
           dynamicController.toTopOrRefresh();
         }
       }
       _lastSelectTime = now;
     }
-  }
-
-  void setSearchBar() {
-    if (hasHome) {
-      homeController.showTopBar?.value = true;
-    }
-  }
-
-  bool refreshRecommendations() {
-    if (navigationBars[selectedIndex.value] == NavigationBarType.home &&
-        homeController.tabs[homeController.tabController.index] ==
-            HomeTabType.rcmd) {
-      homeController.showRefresh();
-      return true;
-    }
-    return false;
   }
 
   @override

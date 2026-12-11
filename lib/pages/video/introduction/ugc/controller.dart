@@ -24,8 +24,6 @@ import 'package:PiliPlus/models_new/video/video_detail/staff.dart';
 import 'package:PiliPlus/models_new/video/video_detail/stat_detail.dart';
 import 'package:PiliPlus/pages/common/common_intro_controller.dart';
 import 'package:PiliPlus/pages/dynamics_repost/view.dart';
-import 'package:PiliPlus/pages/video/related/controller.dart';
-import 'package:PiliPlus/pages/video/reply/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_repeat.dart';
 import 'package:PiliPlus/services/service_locator.dart';
 import 'package:PiliPlus/utils/accounts.dart';
@@ -130,13 +128,6 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
             (videoDetailCtr.videoUrl.isNullOrEmpty &&
                 !videoDetailCtr.isQuerying)) {
           videoDetailCtr.cover.value = response.pic ?? '';
-        }
-        if (videoDetailCtr.showReply) {
-          try {
-            Get.find<VideoReplyController>(tag: heroTag)
-              ..count.value = response.stat?.reply ?? 0
-              ..intro = response.desc?.trim();
-          } catch (_) {}
         }
       } catch (_) {}
       queryUserStat(response.staff);
@@ -410,10 +401,6 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
                     pic: videoDetail.pic,
                     title: videoDetail.title,
                     uname: videoDetail.owner?.name,
-                    replyInfo: (
-                      oid: videoDetailCtr.aid,
-                      replyType: videoDetailCtr.videoType.replyType,
-                    ),
                     mentionItem: videoDetail.owner?.mentionItem,
                   ),
                 );
@@ -569,24 +556,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
           videoDetailCtr.cover.value = cover;
         }
 
-        // 重新请求相关视频
-        if (videoDetailCtr.plPlayerController.showRelatedVideo) {
-          try {
-            Get.find<RelatedController>(tag: heroTag)
-              ..bvid = bvid
-              ..queryData();
-          } catch (_) {}
-        }
 
-        // 重新请求评论
-        if (videoDetailCtr.showReply) {
-          try {
-            final replyCtr = Get.find<VideoReplyController>(tag: heroTag);
-            if (replyCtr.loadingState.value is! Loading) {
-              replyCtr.onReload();
-            }
-          } catch (_) {}
-        }
 
         hasLater.value = videoDetailCtr.sourceType == SourceType.watchLater;
         queryVideoIntro();
@@ -693,10 +663,6 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
           videoDetailCtr.plPlayerController.play(repeat: true);
           return true;
         }
-        if (playRepeat == PlayRepeat.autoPlayRelated &&
-            videoDetailCtr.plPlayerController.showRelatedVideo) {
-          return playRelated();
-        }
         return false;
       }
 
@@ -720,9 +686,6 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
 
         if (playRepeat == PlayRepeat.listCycle) {
           nextIndex = 0;
-        } else if (playRepeat == PlayRepeat.autoPlayRelated &&
-            videoDetailCtr.plPlayerController.showRelatedVideo) {
-          return playRelated();
         } else {
           return false;
         }
@@ -748,35 +711,6 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
     }
   }
 
-  bool playRelated() {
-    RelatedController relatedCtr;
-    if (Get.isRegistered<RelatedController>(tag: heroTag)) {
-      relatedCtr = Get.find<RelatedController>(tag: heroTag);
-    } else {
-      relatedCtr = Get.put(RelatedController(autoQuery: false), tag: heroTag)
-        ..queryData().whenComplete(playRelated);
-      return false;
-    }
-
-    if (relatedCtr.loadingState.value case Success(:final response)) {
-      final firstItem = response?.firstOrNull;
-      if (firstItem == null) {
-        SmartDialog.showToast('暂无相关视频，停止连播');
-        return false;
-      }
-      onChangeEpisode(
-        BaseEpisodeItem(
-          aid: firstItem.aid,
-          bvid: firstItem.bvid,
-          cid: firstItem.cid,
-          cover: firstItem.cover,
-        ),
-      );
-      return true;
-    }
-
-    return false;
-  }
 
   // ai总结
   static Future<AiConclusionResult?> getAiConclusion(

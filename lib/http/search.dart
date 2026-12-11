@@ -8,8 +8,6 @@ import 'package:PiliPlus/models/search/suggest.dart';
 import 'package:PiliPlus/models_new/dynamic/dyn_topic_pub_search/data.dart';
 import 'package:PiliPlus/models_new/pagelist/page_item.dart';
 import 'package:PiliPlus/models_new/pgc/pgc_info_model/result.dart';
-import 'package:PiliPlus/models_new/search/search_rcmd/data.dart';
-import 'package:PiliPlus/models_new/search/search_trending/data.dart';
 import 'package:PiliPlus/utils/extension/iterable_ext.dart';
 import 'package:PiliPlus/utils/wbi_sign.dart';
 import 'package:dio/dio.dart';
@@ -200,45 +198,7 @@ abstract final class SearchHttp {
   //   }
   // }
 
-  static Future<LoadingState<SearchTrendingData>> searchTrending({
-    int limit = 30,
-    bool needsTop = false,
-  }) async {
-    final res = await Request().get(
-      Api.searchTrending,
-      queryParameters: {
-        'limit': limit,
-      },
-    );
-    if (res.data['code'] == 0) {
-      return Success(
-        SearchTrendingData.fromJson(res.data['data'], needsTop: needsTop),
-      );
-    } else {
-      return Error(res.data['message']);
-    }
-  }
 
-  static Future<LoadingState<SearchRcmdData>> searchRecommend() async {
-    final res = await Request().get(
-      Api.searchRecommend,
-      queryParameters: {
-        'build': 8430300,
-        'channel': 'master',
-        'version': '8.43.0',
-        'c_locale': 'zh_CN',
-        'mobi_app': 'android',
-        'platform': 'android',
-        's_locale': 'zh_CN',
-        'from': 2,
-      },
-    );
-    if (res.data['code'] == 0) {
-      return Success(SearchRcmdData.fromJson(res.data['data']));
-    } else {
-      return Error(res.data['message']);
-    }
-  }
 
   static Future<LoadingState<TopicPubSearchData>> topicPubSearch({
     required String keywords,

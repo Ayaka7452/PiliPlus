@@ -1,5 +1,4 @@
 import 'package:PiliPlus/common/style.dart';
-import 'package:PiliPlus/pages/home/controller.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:flutter/foundation.dart' show clampDouble;
 import 'package:get/get.dart';
@@ -7,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 abstract class CommonPageState<T extends StatefulWidget> extends State<T> {
   RxDouble? _barOffset;
-  RxBool? _showTopBar;
   RxBool? _showBottomBar;
   final _mainController = Get.find<MainController>();
 
@@ -19,7 +17,6 @@ abstract class CommonPageState<T extends StatefulWidget> extends State<T> {
     _barOffset = _mainController.barOffset;
     _showBottomBar = _mainController.showBottomBar;
     try {
-      _showTopBar = Get.find<HomeController>().showTopBar;
     } catch (_) {}
   }
 
@@ -30,7 +27,7 @@ abstract class CommonPageState<T extends StatefulWidget> extends State<T> {
         child: child,
       );
     }
-    if (_showTopBar != null || _showBottomBar != null) {
+    if (_showBottomBar != null) {
       return NotificationListener<UserScrollNotification>(
         onNotification: onNotificationType1,
         child: child,
@@ -44,10 +41,8 @@ abstract class CommonPageState<T extends StatefulWidget> extends State<T> {
     if (notification.metrics.axis == .horizontal) return false;
     switch (notification.direction) {
       case .forward:
-        _showTopBar?.value = true;
         _showBottomBar?.value = true;
       case .reverse:
-        _showTopBar?.value = false;
         _showBottomBar?.value = false;
       case _:
     }
@@ -105,7 +100,6 @@ abstract class CommonPageState<T extends StatefulWidget> extends State<T> {
   @override
   void dispose() {
     _barOffset = null;
-    _showTopBar = null;
     _showBottomBar = null;
     super.dispose();
   }

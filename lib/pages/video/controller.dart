@@ -59,7 +59,6 @@ import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
-import 'package:PiliPlus/utils/reply_scheme_helper.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/subtitle_utils.dart';
@@ -167,15 +166,6 @@ class VideoDetailController extends GetxController
 
   // 预设的解码格式
   late List<VideoDecodeFormatType> preferCodecs = Pref.preferCodecs;
-
-  bool get showReply => isFileSource
-      ? false
-      : isUgc
-      ? plPlayerController.showVideoReply
-      : plPlayerController.showBangumiReply;
-
-  bool get showRelatedVideo =>
-      isFileSource ? false : plPlayerController.showRelatedVideo;
 
   ScrollController? introScrollCtr;
   ScrollController get effectiveIntroScrollCtr =>
@@ -429,13 +419,7 @@ class VideoDetailController extends GetxController
       getMediaList();
     }
 
-    tabCtr = TabController(
-      length: 2,
-      vsync: this,
-      initialIndex: Pref.defaultShowComment || args.containsKey(rootRpIdKey)
-          ? 1
-          : 0,
-    );
+    tabCtr = TabController(length: 1, vsync: this);
   }
 
   Future<void> getMediaList({

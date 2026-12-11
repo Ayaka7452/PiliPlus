@@ -7,7 +7,6 @@ import 'package:PiliPlus/common/widgets/animated_height.dart';
 import 'package:PiliPlus/common/widgets/color_palette.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/main.dart' show MyApp;
-import 'package:PiliPlus/models/common/home_tab_type.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/models/common/theme/theme_color_type.dart';
 import 'package:PiliPlus/models/common/theme/theme_type.dart';
@@ -339,17 +338,6 @@ class _Preview extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        ),
-        DefaultTabController(
-          initialIndex: 1,
-          length: HomeTabType.values.length,
-          child: SizedBox(
-            height: 42,
-            child: TabBar(
-              dividerHeight: 0,
-              tabs: HomeTabType.values.map((e) => Tab(text: e.label)).toList(),
-            ),
           ),
         ),
         const Padding(

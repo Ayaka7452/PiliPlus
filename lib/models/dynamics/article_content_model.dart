@@ -1,5 +1,4 @@
 import 'package:PiliPlus/common/style.dart' as common_style;
-import 'package:PiliPlus/models/dynamics/eva3_comment.dart';
 import 'package:PiliPlus/models/dynamics/eva3_opus.dart';
 import 'package:PiliPlus/models/dynamics/eva3_toy.dart';
 import 'package:PiliPlus/models/dynamics/eva3_user.dart';
@@ -31,13 +30,11 @@ class ArticleContentModel {
     line = json['line'] == null ? null : Line.fromJson(json['line']);
     pic = json['pic'] == null ? null : Pic.fromJson(json['pic']);
     linkCard = json['link_card'] == null
-        ? null
         : LinkCard.fromJson(json['link_card']);
     code = json['code'] == null ? null : Code.fromJson(json['code']);
     list = json['list'] == null ? null : L1st.fromJson(json['list']);
     heading = json['heading'] == null ? null : Text.fromJson(json['heading']);
     blockquote = json['blockquote'] == null
-        ? null
         : Blockquote.fromJson(json['blockquote']);
   }
 }
@@ -123,7 +120,6 @@ class Node {
     word = json['word'] == null ? null : Word.fromJson(json['word']);
     rich = json['rich'] == null ? null : Rich.fromJson(json['rich']);
     formula = json['formula'] == null
-        ? null
         : Formula.fromJson(json['formula']);
     type = json['type'];
   }
@@ -249,7 +245,6 @@ class Card {
   Eva3User? eva3User;
   Eva3Toy? eva3Toy;
   Eva3Vote? eva3Vote;
-  Eva3Comment? eva3Comment;
   // archive, match, reserve, upower_lottery
 
   Card.fromJson(Map<String, dynamic> json) {
@@ -257,7 +252,6 @@ class Card {
     type = json['type'];
     ugc = json['ugc'] == null ? null : Ugc.fromJson(json['ugc']);
     itemNull = json['item_null'] == null
-        ? null
         : ItemNull.fromJson(json['item_null']);
     common = json['common'] == null ? null : Common.fromJson(json['common']);
     live = json['live'] == null ? null : Live.fromJson(json['live']);
@@ -266,23 +260,15 @@ class Card {
     music = json['music'] == null ? null : Music.fromJson(json['music']);
     goods = json['goods'] == null ? null : Goods.fromJson(json['goods']);
     eva3Video = json['eva3_video'] == null
-        ? null
         : Eva3Video.fromJson(json['eva3_video']);
     eva3Opus = json['eva3_opus'] == null
-        ? null
         : Eva3Opus.fromJson(json['eva3_opus']);
     eva3User = json['eva3_user'] == null
-        ? null
         : Eva3User.fromJson(json['eva3_user']);
     eva3Toy = json['eva3_toy'] == null
-        ? null
         : Eva3Toy.fromJson(json['eva3_toy']);
     eva3Vote = json['eva3_vote'] == null
-        ? null
         : Eva3Vote.fromJson(json['eva3_vote']);
-    eva3Comment = json['eva3_comment'] == null
-        ? null
-        : Eva3Comment.fromJson(json['eva3_comment']);
   }
 }
 

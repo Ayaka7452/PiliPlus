@@ -5,14 +5,6 @@ import 'package:PiliPlus/pages/common/dyn/common_dyn_controller.dart';
 import 'package:get/get.dart';
 
 class MatchInfoController extends CommonDynController {
-  @override
-  final int oid = int.parse(Get.parameters['cid']!);
-  @override
-  final int replyType = 27;
-
-  @override
-  dynamic get sourceId => oid.toString();
-
   final Rx<LoadingState<MatchContest?>> infoState =
       LoadingState<MatchContest?>.loading().obs;
 
@@ -23,10 +15,9 @@ class MatchInfoController extends CommonDynController {
   }
 
   Future<void> getMatchInfo() async {
-    final res = await MatchHttp.matchInfo(oid);
-    if (res.isSuccess) {
-      queryData();
-    }
+    final res = await MatchHttp.matchInfo(int.parse(Get.parameters['cid']!));
     infoState.value = res;
   }
+
+  Future<void> onRefresh() => getMatchInfo();
 }

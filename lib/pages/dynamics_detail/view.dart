@@ -13,17 +13,11 @@ import 'package:PiliPlus/common/widgets/scaffold/mini_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_behavior.dart'
     show NoOverscrollIndicator;
-import 'package:PiliPlus/common/widgets/scroll_physics.dart'
-    show ReloadScrollPhysics, platformAlwaysClampingPhysics;
-import 'package:PiliPlus/common/widgets/sliver/sliver_floating_header.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_to_box_adapter.dart';
 import 'package:PiliPlus/common/widgets/tap_region_surface.dart';
 import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/http/dynamics.dart';
-import 'package:PiliPlus/http/loading_state.dart';
-import 'package:PiliPlus/models/common/reply/reply_option_type.dart';
 import 'package:PiliPlus/models/dynamics/result.dart';
-import 'package:PiliPlus/pages/common/dyn/common_dyn_page.dart';
 import 'package:PiliPlus/pages/common/dyn/like_list/controller.dart';
 import 'package:PiliPlus/pages/common/dyn/like_list/view.dart';
 import 'package:PiliPlus/pages/common/dyn/repost_list/controller.dart';
@@ -32,11 +26,9 @@ import 'package:PiliPlus/pages/dynamics/widgets/author_panel.dart';
 import 'package:PiliPlus/pages/dynamics/widgets/dynamic_panel.dart';
 import 'package:PiliPlus/pages/dynamics_create/view.dart';
 import 'package:PiliPlus/pages/dynamics_detail/controller.dart';
-import 'package:PiliPlus/pages/dynamics_repost/view.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/grid.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
-import 'package:PiliPlus/utils/reply_scheme_helper.dart';
 import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:PiliPlus/utils/share_utils.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -51,12 +43,13 @@ class DynamicDetailPage extends StatefulWidget {
   State<DynamicDetailPage> createState() => _DynamicDetailPageState();
 }
 
-class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
-    with DynReplyLocateStateMixin {
+class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage> {
   @override
   late final DynamicDetailController controller;
   late final DynRepostController _repostController;
   late final DynLikeController _likeController;
+
+  late final TabController tabController;
 
   late final RxBool _isRefreshing = false.obs;
 
@@ -79,12 +72,9 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
     final Map args = Get.arguments;
     final item = args['item'] as DynamicItemModel;
     final id = item.idStr.toString();
-    if (args['viewComment'] == true || args.containsKey(rootRpIdKey)) {
-      WidgetsBinding.instance.addPostFrameCallback(_jumpToComment);
-    }
     final stat = item.modules.moduleStat;
     controller = Get.putOrFind<DynamicDetailController>(
-      () => DynamicDetailController(count: stat?.comment?.count ?? -1),
+      () => DynamicDetailController(),
       tag: id,
     );
     _repostController = Get.putOrFind<DynRepostController>(
@@ -95,13 +85,15 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
       () => DynLikeController(id, count: stat?.like?.count ?? -1),
       tag: id,
     );
+    tabController = TabController(
+      length: DynType.values.length,
+      vsync: this,
+    );
   }
-
-  ScrollableState? _scrollable;
 
   @override
   void dispose() {
-    _scrollable = null;
+    tabController.dispose();
     super.dispose();
   }
 
@@ -123,6 +115,8 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
       ),
     );
   }
+
+  ScrollableState? _scrollable;
 
   void _onEdit() {
     final item = controller.dynItem;
@@ -223,19 +217,12 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
         ];
       }
     }
-    ReplyOptionType? replyOption;
-    if (controller.loadingState.value case Error(:final code)) {
-      if (code == 12061 || code == 12002) {
-        replyOption = .close;
-      }
-    }
     CreateDynPanel.onCreateDyn(
       context,
       title: opus?.title,
       items: items,
       pics: opus?.pics,
       topic: topic,
-      replyOption: replyOption ?? .allow,
       isPrivate: item.modules.moduleAuthor?.badgeText != null,
       editConfig: (
         dynId: item.idStr,
@@ -275,7 +262,6 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                 isDetail: true,
                 onSetPubSetting: controller.onSetPubSetting,
                 onEdit: _onEdit,
-                onSetReplySubject: controller.onSetReplySubject,
               ),
             ),
           );
@@ -310,8 +296,6 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                 case 0:
                   _onRefresh(_repostController.onRefresh());
                 case 1:
-                  _onRefresh(controller.onRefresh());
-                case 2:
                   _onRefresh(_likeController.onRefresh());
               }
             } else if (positions.length > 1) {
@@ -325,7 +309,6 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                 child: Obx(() {
                   final count = switch (e) {
                     .repost => _repostController.count.value,
-                    .reply => controller.count.value,
                     .like => _likeController.count.value,
                   };
                   return Text(
@@ -340,22 +323,6 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
   }
 
   Widget _buildTabBody([bool isPortrait = true]) {
-    Widget reply = CustomScrollView(
-      primary: true,
-      key: const PageStorageKey(DynType.reply),
-      physics: ReloadScrollPhysics(
-        controller: controller,
-        parent: isPortrait ? platformAlwaysClampingPhysics : null,
-      ),
-      slivers: [
-        buildReplyHeader(isPortrait),
-        Obx(() => replyList(controller.loadingState.value)),
-      ],
-    );
-    if (!isPortrait) {
-      reply = refreshIndicator(onRefresh: controller.onRefresh, child: reply);
-    }
-
     final child = TabBarView(
       controller: tabController,
       hitTestBehavior: .translucent,
@@ -370,7 +337,6 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                 id: controller.dynItem.idStr,
                 controller: _repostController,
               ),
-              .reply => reply,
               .like => DynLikePage(
                 isPortrait: isPortrait,
                 id: controller.dynItem.idStr,
@@ -410,7 +376,6 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
             isDetailPortraitW: isPortrait,
             onSetPubSetting: controller.onSetPubSetting,
             onEdit: _onEdit,
-            onSetReplySubject: controller.onSetReplySubject,
           );
         },
       ),
@@ -488,7 +453,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
 
   Widget _buildBottom() {
     if (!controller.showDynActionBar) {
-      return fabButton;
+      return const SizedBox.shrink();
     }
 
     final primary = theme.colorScheme.primary;
@@ -529,148 +494,83 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
     final moduleStat = dynItem.modules.moduleStat;
     return Padding(
       padding: .only(left: padding.left, right: padding.right),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(
-              right: kFloatingActionButtonMargin,
-              bottom: kFloatingActionButtonMargin,
+      child: Container(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          border: Border(
+            top: BorderSide(
+              color: theme.colorScheme.outline.withValues(alpha: 0.08),
             ),
-            child: replyButton,
           ),
-          Container(
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
-              border: Border(
-                top: BorderSide(
-                  color: theme.colorScheme.outline.withValues(alpha: 0.08),
-                ),
-              ),
-            ),
-            padding: EdgeInsets.only(bottom: padding.bottom),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Builder(
-                    builder: (btnContext) {
-                      final forward = moduleStat?.forward;
-                      return textIconButton(
-                        icon: FontAwesomeIcons.shareFromSquare,
-                        text: '转发',
-                        stat: forward,
-                        onPressed: (_) => showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          useSafeArea: true,
-                          builder: (context) => RepostPanel(
-                            item: dynItem,
-                            onSuccess: () {
-                              if (forward != null) {
-                                int count = forward.count ?? 0;
-                                forward.count = count + 1;
-                                if (btnContext.mounted) {
-                                  (btnContext as Element).markNeedsBuild();
-                                }
-                              }
-                            },
-                            replyInfo: (
-                              oid: controller.oid,
-                              replyType: controller.replyType,
-                            ),
-                            mentionItem:
-                                dynItem.modules.moduleAuthor?.mentionItem,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                Expanded(
-                  child: textIconButton(
-                    icon: CustomIcons.share_node,
-                    text: '分享',
-                    stat: null,
-                    onPressed: (_) => ShareUtils.shareText(
-                      '${HttpString.opusBaseUrl}/${controller.dynItem.idStr}',
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: textIconButton(
-                    icon: FontAwesomeIcons.comment,
-                    text: '评论',
-                    stat: moduleStat?.comment,
-                    onPressed: _jumpToComment,
-                  ),
-                ),
-                Expanded(
-                  child: Builder(
-                    builder: (context) {
-                      return textIconButton(
-                        icon: FontAwesomeIcons.thumbsUp,
-                        activatedIcon: FontAwesomeIcons.solidThumbsUp,
-                        text: '点赞',
-                        stat: moduleStat?.like,
-                        onPressed: (iconColor) => RequestUtils.onLikeDynamic(
-                          dynItem,
-                          iconColor == primary,
-                          () {
-                            if (context.mounted) {
-                              (context as Element).markNeedsBuild();
+        ),
+        padding: EdgeInsets.only(bottom: padding.bottom),
+        child: Row(
+          children: [
+            Expanded(
+              child: Builder(
+                builder: (btnContext) {
+                  final forward = moduleStat?.forward;
+                  return textIconButton(
+                    icon: FontAwesomeIcons.shareFromSquare,
+                    text: '转发',
+                    stat: forward,
+                    onPressed: (_) => showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      useSafeArea: true,
+                      builder: (context) => RepostPanel(
+                        item: dynItem,
+                        onSuccess: () {
+                          if (forward != null) {
+                            int count = forward.count ?? 0;
+                            forward.count = count + 1;
+                            if (btnContext.mounted) {
+                              (btnContext as Element).markNeedsBuild();
                             }
-                          },
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
+                          }
+                        },
+                        mentionItem:
+                            dynItem.modules.moduleAuthor?.mentionItem,
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget buildReplyHeader([bool isPortrait = true]) {
-    final secondary = theme.colorScheme.secondary;
-    final child = Padding(
-      padding: const .fromLTRB(12, 2.5, 6, 2.5),
-      child: Obx(
-        () {
-          final sortType = controller.sortType.value;
-          return Row(
-            mainAxisAlignment: .spaceBetween,
-            children: [
-              Text(sortType.desc),
-              TextButton.icon(
-                style: Style.buttonStyle,
-                onPressed: controller.queryBySort,
-                icon: Icon(Icons.sort, size: 16, color: secondary),
-                label: Text(
-                  sortType.descShort,
-                  style: TextStyle(fontSize: 13, color: secondary),
+            Expanded(
+              child: textIconButton(
+                icon: CustomIcons.share_node,
+                text: '分享',
+                stat: null,
+                onPressed: (_) => ShareUtils.shareText(
+                  '${HttpString.opusBaseUrl}/${controller.dynItem.idStr}',
                 ),
               ),
-            ],
-          );
-        },
+            ),
+            Expanded(
+              child: Builder(
+                builder: (context) {
+                  return textIconButton(
+                    icon: FontAwesomeIcons.thumbsUp,
+                    activatedIcon: FontAwesomeIcons.solidThumbsUp,
+                    text: '点赞',
+                    stat: moduleStat?.like,
+                    onPressed: (iconColor) => RequestUtils.onLikeDynamic(
+                      dynItem,
+                      iconColor == primary,
+                      () {
+                        if (context.mounted) {
+                          (context as Element).markNeedsBuild();
+                        }
+                      },
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
-    return SliverFloatingHeaderWidget(
-      backgroundColor: theme.colorScheme.surface,
-      child: child,
-    );
-  }
-
-  void _jumpToComment([_]) {
-    if (!isPortrait) return;
-    try {
-      final position = PrimaryScrollController.of(context).position;
-      position.jumpTo(position.maxScrollExtent);
-    } catch (_) {}
   }
 }

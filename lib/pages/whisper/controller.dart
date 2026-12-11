@@ -35,12 +35,6 @@ class WhisperController extends CommonWhisperController<SessionMainReply> {
     super.onInit();
     msgFeedTopItems = [
       const (
-        name: "回复我的",
-        icon: Icons.message_outlined,
-        route: "/replyMe",
-        enabled: true,
-      ),
-      const (
         name: "@我",
         icon: Icons.alternate_email_outlined,
         route: "/atMe",
@@ -69,7 +63,6 @@ class WhisperController extends CommonWhisperController<SessionMainReply> {
     if (res case Success(:final response)) {
       final data = MsgFeedUnread.fromJson(response.msgFeedUnread.unread);
       final unreadCounts = [
-        data.reply,
         data.at,
         disableLikeMsg ? 0 : data.like,
         data.sysMsg,

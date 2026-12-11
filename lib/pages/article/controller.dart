@@ -11,7 +11,6 @@ import 'package:PiliPlus/models/model_avatar.dart';
 import 'package:PiliPlus/models_new/article/article_view/data.dart';
 import 'package:PiliPlus/models_new/dynamic/dyn_mention/item.dart';
 import 'package:PiliPlus/pages/common/dyn/common_dyn_controller.dart';
-import 'package:PiliPlus/pages/common/reply/reply_controller.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
@@ -20,22 +19,13 @@ import 'package:PiliPlus/utils/url_utils.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
-class ArticleController extends CommonDynController
-    with
-        GetSingleTickerProviderStateMixin,
-        ReplyLocateMixin,
-        MainReplyLocateMixin,
-        DynReplyLocateMixin {
+class ArticleController extends CommonDynController {
   late String id;
   late ArticleType type;
 
   late String url;
   late int commentId;
-  @override
-  int get oid => commentId;
   late int commentType;
-  @override
-  int get replyType => commentType;
   final summary = Summary();
   @override
   MentionItem? get mentionItem => summary.author?.mentionItem;
@@ -43,9 +33,8 @@ class ArticleController extends CommonDynController
   late final RxInt topIndex = 0.obs;
 
   @override
-  dynamic get sourceId => commentType == 12 ? 'cv$commentId' : id;
-
   final RxBool isLoaded = false.obs;
+  final loadingError = Rxn<String>();
   DynamicItemModel? opusData; // 标题信息从summary获取, 动态没有favorite
   ArticleViewData? articleData;
   final stats = Rxn<ModuleStatModel>();
@@ -119,7 +108,7 @@ class ArticleController extends CommonDynController
         ..title ??= response.modules.moduleTag?.text;
       return true;
     } else {
-      loadingState.value = res as Error;
+      loadingError.value = res.errMsg;
       return false;
     }
   }
@@ -138,7 +127,7 @@ class ArticleController extends CommonDynController
       }
       return true;
     } else {
-      loadingState.value = res as Error;
+      loadingError.value = res.errMsg;
       return false;
     }
   }
@@ -180,7 +169,6 @@ class ArticleController extends CommonDynController
       isLoaded.value = await queryRead(commentId);
     }
     if (isLoaded.value) {
-      queryData();
       if (Accounts.heartbeat.isLogin && !Pref.historyPause) {
         VideoHttp.historyReport(aid: commentId, type: 5);
       }
@@ -226,12 +214,10 @@ class ArticleController extends CommonDynController
     }
   }
 
-  @override
   Future<void> onReload() {
-    if (!isLoaded.value) {
-      return Future.syncValue(null);
-    }
-    return super.onReload();
+    isLoaded.value = false;
+    loadingError.value = null;
+    return _queryContent();
   }
 }
 

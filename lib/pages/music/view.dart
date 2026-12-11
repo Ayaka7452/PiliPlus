@@ -130,66 +130,30 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
                 SliverToBoxAdapter(
                   child: _buildChart(response, maxWidth),
                 ),
-                buildReplyHeader(),
-                Obx(() => replyList(controller.loadingState.value)),
               ],
             ),
           );
         } else {
           padding = padding / 4;
-          final flex = controller.ratio[0].toInt();
-          final flex1 = controller.ratio[1].toInt();
-          final leftWidth =
-              (maxWidth - this.padding.horizontal) * (flex / (flex + flex1)) -
-              padding;
-          child = Row(
-            children: [
-              Expanded(
-                flex: flex,
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    SliverPadding(
-                      padding: EdgeInsets.only(
-                        left: padding,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: _buildCard(response, leftWidth),
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: EdgeInsets.only(
-                        left: padding,
-                        bottom: this.padding.bottom + 100,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: _buildChart(response, leftWidth),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                flex: flex1,
-                child: Padding(
-                  padding: EdgeInsets.only(right: padding),
-                  child: MiniScaffold(
-                    body: refreshIndicator(
-                      onRefresh: controller.onRefresh,
-                      child: CustomScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        slivers: [
-                          buildReplyHeader(),
-                          Obx(
-                            () => replyList(controller.loadingState.value),
-                          ),
-                        ],
-                      ),
-                    ),
+          child = Padding(
+            padding: EdgeInsets.symmetric(horizontal: padding),
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    left: padding,
+                    bottom: this.padding.bottom + 100,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: _buildCard(response, maxWidth - padding * 2),
                   ),
                 ),
-              ),
-            ],
+                SliverToBoxAdapter(
+                  child: _buildChart(response, maxWidth - padding * 2),
+                ),
+              ],
+            ),
           );
         }
         return ScaffoldLayout(
@@ -202,15 +166,7 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
   });
 
   Widget _buildBottom(MusicDetail item) {
-    if (!controller.showDynActionBar) {
-      return Padding(
-        padding: const .only(right: kFloatingActionButtonMargin),
-        child: SlideTransition(
-          position: fabAnimation,
-          child: fabButton,
-        ),
-      );
-    }
+    return const SizedBox.shrink();
 
     final primary = theme.colorScheme.primary;
     final outline = theme.colorScheme.outline;
@@ -250,13 +206,6 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(
-              right: kFloatingActionButtonMargin,
-              bottom: kFloatingActionButtonMargin,
-            ),
-            child: replyButton,
-          ),
           Container(
             decoration: BoxDecoration(
               color: theme.colorScheme.surface,

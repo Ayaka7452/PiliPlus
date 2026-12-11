@@ -5,14 +5,6 @@ import 'package:PiliPlus/pages/common/dyn/common_dyn_controller.dart';
 import 'package:get/get.dart';
 
 class MusicDetailController extends CommonDynController {
-  @override
-  late final int oid;
-  @override
-  late final int replyType;
-
-  @override
-  dynamic get sourceId => oid.toString();
-
   final infoState = LoadingState<MusicDetail>.loading().obs;
 
   late final String musicId;
@@ -29,13 +21,8 @@ class MusicDetailController extends CommonDynController {
 
   Future<void> getMusicDetail() async {
     final res = await MusicHttp.bgmDetail(musicId);
-    if (res case Success(:final response)) {
-      final comment = response.musicComment!;
-      oid = comment.oid!;
-      replyType = comment.pageType ?? 47;
-      count.value = comment.nums ?? -1;
-      queryData();
-    }
     infoState.value = res;
   }
+
+  Future<void> onRefresh() => getMusicDetail();
 }

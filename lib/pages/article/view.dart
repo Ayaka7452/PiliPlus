@@ -32,7 +32,6 @@ import 'package:PiliPlus/utils/grid.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
-import 'package:PiliPlus/utils/reply_scheme_helper.dart';
 import 'package:PiliPlus/utils/share_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
@@ -48,9 +47,6 @@ class ArticlePage extends StatefulWidget {
   static Future<void>? toArticlePage({
     required String id,
     required ArticleType type,
-    int? rootRpId,
-    int? secondRpId,
-    bool viewComment = false,
     bool off = false,
   }) {
     return Get.offOrToNamed(
@@ -58,9 +54,6 @@ class ArticlePage extends StatefulWidget {
       arguments: {
         'id': id,
         'type': type,
-        rootRpIdKey: ?rootRpId,
-        secondRpIdKey: ?secondRpId,
-        if (viewComment) 'viewComment': true,
       },
       off: off,
       preventDuplicates: false,
@@ -76,13 +69,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
   @override
   late final ArticleController controller;
   @override
-  bool get isArticle => true;
-
-  @override
   dynamic get arguments => {'id': controller.id};
-
-  UniqueKey? _centerKey;
-  bool get reverse => _centerKey != null;
 
   @override
   void initState() {
@@ -91,9 +78,6 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
       ArticleController.new,
       tag: (args['type']! as ArticleType).name + args['id']!,
     );
-    if (args.containsKey('viewComment') || controller.rootRpId != null) {
-      _centerKey = UniqueKey();
-    }
     super.initState();
   }
 
@@ -122,27 +106,10 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
         child: SelectionArea(
           child: CustomScrollView(
             primary: true,
-            key: _centerKey,
-            center: _centerKey,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               _buildContent(
                 maxWidth - this.padding.horizontal - 2 * padding - 24,
-              ),
-              SelectionContainer.disabled(
-                child: SliverToBoxAdapter(
-                  child: Divider(
-                    thickness: 8,
-                    color: theme.dividerColor.withValues(alpha: 0.05),
-                  ),
-                ),
-              ),
-              SelectionContainer.disabled(
-                key: _centerKey,
-                child: buildReplyHeader(),
-              ),
-              SelectionContainer.disabled(
-                child: Obx(() => replyList(controller.loadingState.value)),
               ),
             ],
           ),
@@ -150,60 +117,24 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
       );
     }
 
-    _centerKey = null;
     padding = padding / 4;
-    final flex = controller.ratio[0].toInt();
-    final flex1 = controller.ratio[1].toInt();
-    return Row(
-      crossAxisAlignment: .start,
-      children: [
-        Expanded(
-          flex: flex,
-          child: SelectionArea(
-            child: CustomScrollView(
-              primary: true,
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverPadding(
-                  padding: .only(
-                    left: padding,
-                    bottom: this.padding.bottom + 100,
-                  ),
-                  sliver: _buildContent(
-                    (maxWidth - this.padding.horizontal) *
-                            flex /
-                            (flex + flex1) -
-                        padding -
-                        32,
-                  ),
-                ),
-              ],
+    return SelectionArea(
+      child: CustomScrollView(
+        primary: true,
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverPadding(
+            padding: .only(
+              left: padding,
+              right: padding,
+              bottom: this.padding.bottom + 100,
+            ),
+            sliver: _buildContent(
+              maxWidth - this.padding.horizontal - 2 * padding - 32,
             ),
           ),
-        ),
-        VerticalDivider(
-          thickness: 8,
-          color: theme.dividerColor.withValues(alpha: 0.05),
-        ),
-        Expanded(
-          flex: flex1,
-          child: Padding(
-            padding: .only(right: padding),
-            child: MiniScaffold(
-              body: refreshIndicator(
-                onRefresh: controller.onRefresh,
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    buildReplyHeader(),
-                    Obx(() => replyList(controller.loadingState.value)),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -221,7 +152,6 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
               images: controller.images,
               maxWidth: maxWidth,
               opusId: controller.id,
-              reverse: reverse,
             );
           } else if (modules?.moduleBlocked case final moduleBlocked?) {
             // if (kDebugMode) debugPrint('moduleBlocked');
@@ -236,7 +166,6 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
             if (controller.articleData?.type == 3) {
               // json
               return ArticleOpus(
-                reverse: reverse,
                 ops: controller.articleData?.ops,
                 maxWidth: maxWidth,
               );
@@ -253,7 +182,6 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
               );
             } else {
               content = SliverListReverse.separated(
-                reverse: reverse,
                 itemCount: res.body!.children.length,
                 itemBuilder: (context, index) {
                   return htmlRender(
@@ -440,7 +368,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
 
   Widget _buildBottom() {
     if (!controller.showDynActionBar) {
-      return fabButton;
+      return const SizedBox.shrink();
     }
 
     late final primary = theme.colorScheme.primary;
@@ -456,18 +384,8 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
       child: Obx(() {
         final stats = controller.stats.value;
 
-        final fab = Padding(
-          padding: .only(
-            right: kFloatingActionButtonMargin,
-            bottom:
-                kFloatingActionButtonMargin +
-                (stats != null ? 0 : padding.bottom),
-          ),
-          child: replyButton,
-        );
-
         if (stats == null) {
-          return Align(alignment: .bottomRight, child: fab);
+          return const SizedBox.shrink();
         }
 
         Widget textIconButton({
@@ -495,12 +413,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
           );
         }
 
-        return Column(
-          mainAxisSize: .min,
-          crossAxisAlignment: .end,
-          children: [
-            fab,
-            Container(
+        return Container(
               decoration: BoxDecoration(
                 color: theme.colorScheme.surface,
                 border: Border(
@@ -539,10 +452,6 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
                                 pic: summary.cover,
                                 title: summary.title,
                                 uname: summary.author?.name,
-                                replyInfo: (
-                                  oid: controller.oid,
-                                  replyType: controller.replyType,
-                                ),
                                 mentionItem: summary.author?.mentionItem,
                                 onSuccess: () {
                                   if (forward != null) {
@@ -580,14 +489,6 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
                   ),
                   Expanded(
                     child: textIconButton(
-                      icon: FontAwesomeIcons.comment,
-                      text: '评论',
-                      stat: stats.comment,
-                      onPressed: _jumpToComment,
-                    ),
-                  ),
-                  Expanded(
-                    child: textIconButton(
                       icon: FontAwesomeIcons.thumbsUp,
                       activatedIcon: FontAwesomeIcons.solidThumbsUp,
                       text: '点赞',
@@ -597,10 +498,8 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
                   ),
                 ],
               ),
-            ),
-          ],
-        );
-      }),
+            );
+          }),
     );
   }
 
@@ -742,24 +641,4 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
     );
   }
 
-  void _jumpToComment() {
-    if (!isPortrait) return;
-    if (_centerKey == null) {
-      _centerKey = UniqueKey();
-      setState(() {});
-    } else {
-      PrimaryScrollController.of(context).jumpToTop();
-    }
-  }
-
-  @override
-  Widget httpError({String? errMsg, VoidCallback? onReload}) {
-    return ArticleSliverToBoxAdapter(
-      child: HttpError(
-        isSliver: false,
-        errMsg: errMsg,
-        onReload: controller.onReload,
-      ),
-    );
-  }
 }

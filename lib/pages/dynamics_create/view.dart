@@ -13,7 +13,6 @@ import 'package:PiliPlus/common/widgets/scroll_physics.dart'
 import 'package:PiliPlus/common/widgets/time_picker.dart';
 import 'package:PiliPlus/http/dynamics.dart';
 import 'package:PiliPlus/http/loading_state.dart';
-import 'package:PiliPlus/models/common/reply/reply_option_type.dart';
 import 'package:PiliPlus/models/dynamics/result.dart' show PicModel;
 import 'package:PiliPlus/models/dynamics/vote_model.dart';
 import 'package:PiliPlus/models_new/dynamic/dyn_reserve_info/data.dart';
@@ -47,7 +46,6 @@ class CreateDynPanel extends CommonRichTextPubPage {
     this.editConfig,
     this.title,
     this.isPrivate = false,
-    this.replyOption = .allow,
     this.onSuccess,
   });
 
@@ -55,7 +53,6 @@ class CreateDynPanel extends CommonRichTextPubPage {
   final String? title;
   final Pair<int, String>? topic;
   final bool isPrivate;
-  final ReplyOptionType replyOption;
   final ({Object dynId, Object? repostDynId})? editConfig;
   final VoidCallback? onSuccess;
 
@@ -66,7 +63,6 @@ class CreateDynPanel extends CommonRichTextPubPage {
     BuildContext context, {
     String? title,
     bool isPrivate = false,
-    ReplyOptionType replyOption = .allow,
     List<RichTextItem>? items,
     List<PicModel>? pics,
     Pair<int, String>? topic,
@@ -91,7 +87,6 @@ class CreateDynPanel extends CommonRichTextPubPage {
         topic: topic,
         isPrivate: isPrivate,
         editConfig: editConfig,
-        replyOption: replyOption,
         onSuccess: onSuccess,
       ),
     ),
@@ -102,7 +97,6 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
   late final bool _isEdit;
   late final RxBool _isPrivate;
   late final Rx<Pair<int, String>?> _topic;
-  late final Rx<ReplyOptionType> _replyOption;
   late final TextEditingController _titleEditCtr;
   late final _publishTime = Rxn<DateTime>();
   final _reserveCard = Rxn<ReserveInfoData>();
@@ -112,7 +106,6 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
     super.initState();
     _isEdit = widget.editConfig != null;
     _isPrivate = widget.isPrivate.obs;
-    _replyOption = widget.replyOption.obs;
     _topic = Rx<Pair<int, String>?>(widget.topic);
     _titleEditCtr = TextEditingController(text: widget.title);
   }
@@ -258,7 +251,6 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Obx(_buildReplyOptionWidget),
                         const SizedBox(height: 5),
                         Obx(_buildPrivateWidget),
                       ],
@@ -429,61 +421,6 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
     );
   }
 
-  Widget _buildReplyOptionWidget() {
-    final color = _replyOption.value == ReplyOptionType.close
-        ? theme.colorScheme.error
-        : theme.colorScheme.secondary;
-    return PopupMenuButton<ReplyOptionType>(
-      requestFocus: false,
-      initialValue: _replyOption.value,
-      onSelected: (item) => _replyOption.value = item,
-      itemBuilder: (context) => ReplyOptionType.values
-          .map(
-            (item) => PopupMenuItem<ReplyOptionType>(
-              value: item,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    size: 19,
-                    item.iconData,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(item.title),
-                ],
-              ),
-            ),
-          )
-          .toList(),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              size: 19,
-              _replyOption.value.iconData,
-              color: color,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              _replyOption.value.title,
-              style: TextStyle(
-                height: 1,
-                color: color,
-              ),
-              strutStyle: const StrutStyle(leading: 0, height: 1),
-            ),
-            Icon(
-              size: 20,
-              Icons.keyboard_arrow_right,
-              color: color,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   Widget get _buildPubTimeWidget => _publishTime.value == null
       ? FilledButton.tonal(
@@ -733,7 +670,6 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
         repostDynId: editConfig.repostDynId,
         rawText: hasRichText ? null : editController.text,
         pics: pictures,
-        replyOption: _replyOption.value,
         privatePub: _isPrivate.value ? 1 : null,
         title: _titleEditCtr.text,
         topic: _topic.value,
@@ -759,7 +695,6 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
       publishTime: _publishTime.value != null
           ? _publishTime.value!.millisecondsSinceEpoch ~/ 1000
           : null,
-      replyOption: _replyOption.value,
       privatePub: _isPrivate.value ? 1 : null,
       title: _titleEditCtr.text,
       topic: _topic.value,

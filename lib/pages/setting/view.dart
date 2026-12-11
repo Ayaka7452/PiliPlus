@@ -49,11 +49,6 @@ class _SettingPageState extends State<SettingPage> {
       icon: Icon(Icons.privacy_tip_outlined),
     ),
     _SettingsModel(
-      type: .recommendSetting,
-      subtitle: '推荐来源（web/app）、刷新保留内容、过滤器',
-      icon: Icon(Icons.explore_outlined),
-    ),
-    _SettingsModel(
       type: .videoSetting,
       subtitle: '画质、音质、解码、缓冲、音频输出等',
       icon: Icon(Icons.video_settings_outlined),
@@ -67,11 +62,6 @@ class _SettingPageState extends State<SettingPage> {
       type: .dmSetting,
       subtitle: '点击弹幕、弹幕行高、彩色弹幕、合并弹幕',
       icon: Icon(CustomIcons.dm_settings),
-    ),
-    _SettingsModel(
-      type: .replySetting,
-      subtitle: '过滤、屏蔽、记录、默认展示等',
-      icon: Icon(Icons.comment_outlined),
     ),
     _SettingsModel(
       type: .dynSetting,

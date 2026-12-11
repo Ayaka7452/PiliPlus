@@ -18,7 +18,6 @@ import 'package:PiliPlus/models_new/video/video_detail/episode.dart'
 import 'package:PiliPlus/models_new/video/video_detail/stat_detail.dart';
 import 'package:PiliPlus/pages/common/common_intro_controller.dart';
 import 'package:PiliPlus/pages/dynamics_repost/view.dart';
-import 'package:PiliPlus/pages/video/reply/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_repeat.dart';
 import 'package:PiliPlus/services/service_locator.dart';
 import 'package:PiliPlus/utils/android/android_helper.dart';
@@ -69,7 +68,6 @@ class PgcIntroController extends CommonIntroController {
   late int sectionIndex = 0;
   late int pvIndex = 0;
 
-  late final _replyCtr = Get.find<VideoReplyController>(tag: heroTag);
 
   @override
   void onInit() {
@@ -214,10 +212,6 @@ class PgcIntroController extends CommonIntroController {
                     pic: pgcItem.cover,
                     title: '${pgcItem.title}\n${item.showTitle}',
                     uname: '',
-                    replyInfo: (
-                      oid: videoDetailCtr.aid,
-                      replyType: videoDetailCtr.videoType.replyType,
-                    ),
                   ),
                 );
               },
@@ -306,14 +300,6 @@ class PgcIntroController extends CommonIntroController {
         videoDetailCtr.cover.value = cover;
       }
 
-      // 重新请求评论
-      if (videoDetailCtr.showReply) {
-        try {
-          if (_replyCtr.loadingState.value is! Loading) {
-            _replyCtr.onReload();
-          }
-        } catch (_) {}
-      }
 
       if (isPgc && isLogin) {
         queryPgcLikeCoinFav();

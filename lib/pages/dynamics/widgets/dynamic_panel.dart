@@ -23,7 +23,6 @@ class DynamicPanel extends StatelessWidget {
   final Future<LoadingState> Function(bool isPrivate, Object dynId)?
   onSetPubSetting;
   final VoidCallback? onEdit;
-  final ValueChanged<int>? onSetReplySubject;
 
   const DynamicPanel({
     super.key,
@@ -37,7 +36,6 @@ class DynamicPanel extends StatelessWidget {
     this.isDetailPortraitW = true,
     this.onSetPubSetting,
     this.onEdit,
-    this.onSetReplySubject,
   });
 
   @override
@@ -55,7 +53,6 @@ class DynamicPanel extends StatelessWidget {
       onBlock: onBlock,
       onSetPubSetting: onSetPubSetting,
       onEdit: onEdit,
-      onSetReplySubject: onSetReplySubject,
     );
 
     void showMore() => _imageSaveDialog(context, authorWidget.morePanel);

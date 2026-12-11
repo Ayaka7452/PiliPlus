@@ -9,7 +9,6 @@ import 'package:PiliPlus/models_new/msg/msg_at/data.dart';
 import 'package:PiliPlus/models_new/msg/msg_dnd/uid_setting.dart';
 import 'package:PiliPlus/models_new/msg/msg_like/data.dart';
 import 'package:PiliPlus/models_new/msg/msg_like_detail/data.dart';
-import 'package:PiliPlus/models_new/msg/msg_reply/data.dart';
 import 'package:PiliPlus/models_new/msg/msg_sys/data.dart';
 import 'package:PiliPlus/models_new/msg/session_ss/data.dart';
 import 'package:PiliPlus/models_new/msgfeed_unread/data.dart';
@@ -20,27 +19,6 @@ import 'package:PiliPlus/utils/wbi_sign.dart';
 import 'package:dio/dio.dart';
 
 abstract final class MsgHttp {
-  static Future<LoadingState<MsgReplyData>> msgFeedReplyMe({
-    int? cursor,
-    int? cursorTime,
-  }) async {
-    final res = await Request().get(
-      Api.msgFeedReply,
-      queryParameters: {
-        'id': ?cursor,
-        'reply_time': ?cursorTime,
-        'platform': 'web',
-        'mobi_app': 'web',
-        'build': 0,
-        'web_location': 333.40164,
-      },
-    );
-    if (res.data['code'] == 0) {
-      return Success(MsgReplyData.fromJson(res.data['data']));
-    } else {
-      return Error(res.data['message']);
-    }
-  }
 
   static Future<LoadingState<MsgAtData>> msgFeedAtMe({
     int? cursor,

@@ -4,8 +4,6 @@ import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/models/search/suggest.dart';
-import 'package:PiliPlus/models_new/search/search_rcmd/data.dart';
-import 'package:PiliPlus/models_new/search/search_trending/data.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/extension/string_ext.dart';
@@ -56,27 +54,8 @@ class BaseSearchController extends GetxController {
     GStorage.historyWord.get('cacheList') ?? const <String>[],
   ).obs;
 
-  late final Rx<LoadingState<SearchTrendingData>> trendingState;
-
   final recordSearchHistory = Pref.recordSearchHistory.obs;
   final searchSuggestion = Pref.searchSuggestion;
-  final enableTrending = Pref.enableTrending;
-  final enableSearchRcmd = Pref.enableSearchRcmd;
-
-  @override
-  void onInit() {
-    super.onInit();
-
-    if (enableTrending) {
-      trendingState = LoadingState<SearchTrendingData>.loading().obs;
-      queryTrendingList();
-    }
-  }
-
-  // 获取热搜关键词
-  Future<void> queryTrendingList() async {
-    trendingState.value = await SearchHttp.searchTrending(limit: 10);
-  }
 }
 
 class SSearchController extends GetxController
@@ -103,17 +82,6 @@ class SSearchController extends GetxController
   bool get searchSuggestion => _baseCtr.searchSuggestion;
   late final RxList<SearchSuggestItem> searchSuggestList;
 
-  // trending
-  bool get enableTrending => _baseCtr.enableTrending;
-  Rx<LoadingState<SearchTrendingData>> get trendingState =>
-      _baseCtr.trendingState;
-
-  // rcmd
-  bool get enableSearchRcmd => _baseCtr.enableSearchRcmd;
-  late final Rx<LoadingState<SearchRcmdData>> recommendData;
-
-  Future<void> Function() get queryTrendingList => _baseCtr.queryTrendingList;
-
   @override
   void onInit() {
     super.onInit();
@@ -130,10 +98,6 @@ class SSearchController extends GetxController
       if (text != null) onValueChanged(text);
     }
 
-    if (enableSearchRcmd) {
-      recommendData = LoadingState<SearchRcmdData>.loading().obs;
-      queryRecommendList();
-    }
   }
 
   void validateUid() {
@@ -196,10 +160,6 @@ class SSearchController extends GetxController
         onValueChanged(text);
       }
     });
-  }
-
-  Future<void> queryRecommendList() async {
-    recommendData.value = await SearchHttp.searchRecommend();
   }
 
   void onClickKeyword(String keyword, {bool clearSuggest = true}) {

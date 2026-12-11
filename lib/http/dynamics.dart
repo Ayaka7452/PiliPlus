@@ -9,7 +9,6 @@ import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/reply.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamics_type.dart';
-import 'package:PiliPlus/models/common/reply/reply_option_type.dart';
 import 'package:PiliPlus/models/dynamics/result.dart';
 import 'package:PiliPlus/models/dynamics/up.dart';
 import 'package:PiliPlus/models/dynamics/vote_model.dart';
@@ -183,7 +182,6 @@ abstract final class DynamicsHttp {
     dynamic rawText,
     List? pics,
     int? publishTime,
-    ReplyOptionType? replyOption,
     int? privatePub,
     List<Map<String, dynamic>>? extraContent,
     Pair<int, String>? topic,
@@ -212,14 +210,10 @@ abstract final class DynamicsHttp {
             ],
             if (title != null && title.isNotEmpty) 'title': title,
           },
-          if (privatePub != null || replyOption != null || publishTime != null)
+          if (privatePub != null || publishTime != null)
             "option": {
               'private_pub': ?privatePub,
               "timer_pub_time": ?publishTime,
-              if (replyOption == ReplyOptionType.close)
-                "close_comment": 1
-              else if (replyOption == ReplyOptionType.choose)
-                "up_choose_comment": 1,
             },
           "scene": rid != null
               ? 5
@@ -753,7 +747,6 @@ abstract final class DynamicsHttp {
     Object? repostDynId,
     dynamic rawText,
     List? pics,
-    ReplyOptionType? replyOption,
     int? privatePub,
     List<Map<String, dynamic>>? extraContent,
     Pair<int, String>? topic,
@@ -787,13 +780,9 @@ abstract final class DynamicsHttp {
             ],
             if (title != null && title.isNotEmpty) 'title': title,
           },
-          if (privatePub != null || replyOption != null)
+          if (privatePub != null)
             "option": {
               'private_pub': ?privatePub,
-              if (replyOption == ReplyOptionType.close)
-                "close_comment": 1
-              else if (replyOption == ReplyOptionType.choose)
-                "up_choose_comment": 1,
             },
           "scene": repostDynId != null
               ? 4
