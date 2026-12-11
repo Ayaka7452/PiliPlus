@@ -70,14 +70,6 @@ List<SettingsModel> get dynSettings => [
         .put(SettingBoxKey.defaultDynamicType, value.index)
         .whenComplete(setState),
   ),
-  SwitchModel(
-    title: '显示动态互动内容',
-    subtitle: '开启后则在动态卡片底部显示互动内容（如关注的人点赞、热评等）',
-    leading: const Icon(Icons.quickreply_outlined),
-    setKey: SettingBoxKey.showDynInteraction,
-    defaultVal: true,
-    onChanged: (val) => ItemModulesModel.showDynInteraction = val,
-  ),
 ];
 
 void _showDynDialog(BuildContext context) {

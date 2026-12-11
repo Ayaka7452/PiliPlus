@@ -311,9 +311,6 @@ abstract final class Pref {
     defaultValue: DynamicsTabType.all.index,
   );
 
-  static bool get showDynInteraction =>
-      _setting.get(SettingBoxKey.showDynInteraction, defaultValue: true);
-
   static double get blockLimit =>
       _setting.get(SettingBoxKey.blockLimit, defaultValue: 0.0);
 
@@ -871,11 +868,6 @@ abstract final class Pref {
 
   static double get longPressSpeedDefault =>
       _video.get(VideoBoxKey.longPressSpeedDefault, defaultValue: 3.0);
-
-  static bool get defaultShowComment =>
-      _setting.get(SettingBoxKey.defaultShowComment, defaultValue: false);
-
-
 
   static bool get enableSaveLastData =>
       _setting.get(SettingBoxKey.enableSaveLastData, defaultValue: true);

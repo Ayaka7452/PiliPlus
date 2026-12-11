@@ -162,8 +162,6 @@ class ItemModulesModel {
 
   // 动态
   ModuleDynamicModel? moduleDynamic;
-  // ModuleInterModel? moduleInter;
-  ModuleInteraction? moduleInteraction;
   ModuleDispute? moduleDispute;
 
   // 专栏
@@ -176,7 +174,6 @@ class ItemModulesModel {
   ModuleTribee? moduleTribee;
 
   static bool showDynDispute = Pref.showDynDispute;
-  static bool showDynInteraction = Pref.showDynInteraction;
 
   ItemModulesModel.fromJson(Map<String, dynamic> json) {
     moduleAuthor = json['module_author'] != null
@@ -194,11 +191,6 @@ class ItemModulesModel {
     moduleFold = json['module_fold'] != null
         ? ModuleFold.fromJson(json['module_fold'])
         : null;
-    if (showDynInteraction) {
-      moduleInteraction = json['module_interaction'] != null
-          ? ModuleInteraction.fromJson(json['module_interaction'])
-          : null;
-    }
     if (showDynDispute) {
       moduleDispute = json['module_dispute'] != null
           ? ModuleDispute.fromJson(json['module_dispute'])
@@ -296,28 +288,6 @@ class ModuleDispute {
     title = json['title'];
     desc = json['desc'];
     jumpUrl = json['jump_url'];
-  }
-}
-
-class ModuleInteraction {
-  List<ModuleInteractionItem>? items;
-
-  ModuleInteraction.fromJson(Map<String, dynamic> json) {
-    items = (json['items'] as List?)
-        ?.map((e) => ModuleInteractionItem.fromJson(e))
-        .toList();
-  }
-}
-
-class ModuleInteractionItem {
-  int? type;
-  DynamicDescModel? desc;
-
-  ModuleInteractionItem.fromJson(Map<String, dynamic> json) {
-    type = json['type'];
-    desc = json["desc"] == null
-        ? null
-        : DynamicDescModel.fromJson(json["desc"]);
   }
 }
 
