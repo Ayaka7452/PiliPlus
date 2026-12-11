@@ -6,8 +6,6 @@ abstract final class ApiType {
   static const Map<AccountType, Set<String>> apiTypeSet = {
     AccountType.heartbeat: {
       Api.videoIntro,
-      Api.replyList,
-      Api.replyReplyList,
 
       // history
       Api.heartBeat,
@@ -75,8 +73,6 @@ abstract final class ApiType {
       Api.topicTop,
       Api.liveFeedback,
       // 不同账号搜索结果可能不一样
-      Api.hotSearchList,
-      Api.searchDefault,
       Api.searchSuggest,
       Api.searchByType,
       Api.searchAll,

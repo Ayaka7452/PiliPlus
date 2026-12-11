@@ -1,14 +1,6 @@
 import 'package:PiliPlus/http/constants.dart';
 
 abstract final class Api {
-  // 推荐视频
-      '${HttpString.appBaseUrl}/x/v2/feed/index';
-      '/x/web-interface/wbi/index/top/feed/rcmd';
-
-  // APP端不感兴趣、取消不感兴趣
-      '${HttpString.appBaseUrl}/x/feed/dislike/cancel';
-
-  // 热门视频
 
   // 视频流
   // https://github.com/SocialSisterYi/bilibili-API-collect/blob/master/docs/video/videostream_url.md
@@ -149,8 +141,6 @@ abstract final class Api {
 
   static const String moveToview = '/x/v2/history/toview/move';
 
-  // 视频详情页 相关视频
-
   // 查询用户与自己关系_仅查关注
   static const String relation = '/x/relation';
 
@@ -161,20 +151,6 @@ abstract final class Api {
 
   // 相互关系查询 // 失效
   // static const String relationSearch = '/x/space/wbi/acc/relation';
-
-  // 评论列表
-  // https://api.bilibili.com/x/v2/reply/main?csrf=6e22efc1a47225ea25f901f922b5cfdd&mode=3&oid=254175381&pagination_str=%7B%22offset%22:%22%22%7D&plat=1&seek_rpid=0&type=11
-
-  // 楼中楼
-
-  // 评论点赞
-
-
-  // 发表评论
-  // https://github.com/SocialSisterYi/bilibili-API-collect/blob/master/docs/comment/action.md
-
-  // 删除评论
-  // https://github.com/SocialSisterYi/bilibili-API-collect/blob/master/docs/comment/action.md
 
   // 用户(被)关注数、投稿数
   // https://api.bilibili.com/x/relation/stat?vmid=697166795
@@ -242,13 +218,6 @@ abstract final class Api {
 
   // 搜索历史记录
   static const String searchHistory = '/x/web-interface/history/search';
-
-  // 热搜
-  static const String hotSearchList =
-      'https://s.search.bilibili.com/main/hotword';
-
-  // 默认搜索词
-  static const String searchDefault = '/x/web-interface/wbi/search/default';
 
   // 搜索关键词
   static const String searchSuggest = '/x/web-interface/suggest';
@@ -660,10 +629,6 @@ abstract final class Api {
   /// 发送私信
   static const String sendMsg = '${HttpString.tUrl}/web_im/v1/web_im/send_msg';
 
-  /// 排行榜
-
-
-
   /// 取消订阅-播单
   static const String unfavFolder = '/x/v3/fav/folder/unfav';
 
@@ -730,7 +695,6 @@ abstract final class Api {
 
   static const String addFavArticle = '/x/article/favorites/add';
 
-
   static const String getCoin = '${HttpString.accountBaseUrl}/site/getCoin';
 
   static const String getLiveEmoticons =
@@ -738,12 +702,9 @@ abstract final class Api {
 
   static const String pgcTimeline = '/pgc/web/timeline';
 
-
   static const String setTopDyn = '/x/dynamic/feed/space/set_top';
 
   static const String rmTopDyn = '/x/dynamic/feed/space/rm_top';
-
-      '${HttpString.appBaseUrl}/x/v2/search/recommend';
 
   static const String articleInfo = '/x/article/viewinfo';
 
@@ -833,13 +794,6 @@ abstract final class Api {
 
   static const String likeTopic = '/x/topic/like';
 
-
-
-
-
-
-
-
   static const String topicPubSearch =
       '${HttpString.appBaseUrl}/x/topic/pub/search';
 
@@ -928,10 +882,6 @@ abstract final class Api {
   static const String superChatMsg =
       '${HttpString.liveBaseUrl}/av/v1/SuperChat/getMessageList';
 
-
-      '/x/web-interface/popular/series/list';
-
-
   static const String userRealName = '/x/member/app/up/realname';
 
   static const String liveDmReport =
@@ -967,9 +917,6 @@ abstract final class Api {
 
   static const String editDyn = '/x/dynamic/feed/edit/dyn';
 
-      '/x/v2/reply/subject/interaction-status';
-
-
   static const String videoshot = '/x/player/videoshot';
 
   static const String liveMedalWall =
@@ -981,7 +928,6 @@ abstract final class Api {
   static const String bubble = '/x/tribee/v1/dyn/all';
 
   static const String sortFollowTag = '/x/relation/tags/update_sort';
-
 
   static const String dynReaction = '/x/polymer/web-dynamic/v1/detail/reaction';
 
