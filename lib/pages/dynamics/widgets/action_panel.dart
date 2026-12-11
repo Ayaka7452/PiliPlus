@@ -20,7 +20,6 @@ class ActionPanel extends StatelessWidget {
     final outline = theme.colorScheme.outline;
     final moduleStat = item.modules.moduleStat!;
     final forward = moduleStat.forward!;
-    final comment = moduleStat.comment!;
     final like = moduleStat.like!;
     final btnStyle = TextButton.styleFrom(
       tapTargetSize: .padded,
@@ -64,24 +63,6 @@ class ActionPanel extends StatelessWidget {
                 ),
               );
             },
-          ),
-        ),
-        Expanded(
-          child: TextButton.icon(
-            onPressed: () => PageUtils.pushDynDetail(
-              item,
-              isPush: true,
-            ),
-            icon: Icon(
-              FontAwesomeIcons.comment,
-              size: 16,
-              color: outline,
-              semanticLabel: "评论",
-            ),
-            style: btnStyle,
-            label: Text(
-              comment.count != null ? NumUtils.numFormat(comment.count) : '评论',
-            ),
           ),
         ),
         Expanded(

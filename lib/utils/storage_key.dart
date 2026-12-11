@@ -82,7 +82,6 @@ abstract final class SettingBoxKey {
       continuePlayingPart = 'continuePlayingPart',
       cdnSpeedTest = 'cdnSpeedTest',
       horizontalPreview = 'horizontalPreview',
-      banWordForReply = 'banWordForReply',
       banWordForZone = 'banWordForZone',
       savedRcmdTip = 'savedRcmdTip',
       openInBrowser = 'openInBrowser',
@@ -104,7 +103,6 @@ abstract final class SettingBoxKey {
       coinWithLike = 'coinWithLike',
       isPureBlackTheme = 'isPureBlackTheme',
       antiGoodsDyn = 'antiGoodsDyn',
-      antiGoodsReply = 'antiGoodsReply',
       expandDynLivePanel = 'expandDynLivePanel',
       springDescription = 'springDescription',
       enableHttp2 = 'enableHttp2',
@@ -153,8 +151,6 @@ abstract final class SettingBoxKey {
       enableEmoteTooltip = 'enableEmoteTooltip',
       mineTabs = 'mineTabs',
       buvid = 'buvid',
-      blockAtOnlyReply = 'blockAtOnlyReply',
-      blockReplyAtCount = 'blockReplyAtCount',
       filterIntro = 'filterIntro',
       autoWearMedal = 'autoWearMedal';
 
