@@ -935,7 +935,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                       controller: videoDetailController.tabCtr,
                       children: [
                         if (videoDetailController.isFileSource)
-                          localIntroPanel()
+                          localIntroPanel(),
                         if (_shouldShowSeasonPanel) seasonPanel,
                       ],
                     ),
