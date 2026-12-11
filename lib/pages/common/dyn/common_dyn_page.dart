@@ -5,6 +5,7 @@ import 'package:PiliPlus/pages/common/fab_mixin.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
+import 'package:PiliPlus/utils/extension/size_ext.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -43,6 +44,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
   late bool isPortrait;
   late double maxWidth;
   late double maxHeight;
+  late EdgeInsets padding;
 
   @override
   void didChangeDependencies() {
@@ -52,6 +54,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
     maxWidth = size.width;
     maxHeight = size.height;
     isPortrait = size.isPortrait;
+    padding = MediaQuery.viewPaddingOf(context);
   }
 
   @override

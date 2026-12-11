@@ -20,6 +20,8 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 class ArticleController extends CommonDynController {
+  Map get args => Get.arguments ?? const {};
+
   late String id;
   late ArticleType type;
 
@@ -108,7 +110,10 @@ class ArticleController extends CommonDynController {
         ..title ??= response.modules.moduleTag?.text;
       return true;
     } else {
-      loadingError.value = res.errMsg;
+      loadingError.value = switch (res) {
+        Error(:final errMsg) => errMsg,
+        _ => null,
+      };
       return false;
     }
   }
@@ -127,7 +132,10 @@ class ArticleController extends CommonDynController {
       }
       return true;
     } else {
-      loadingError.value = res.errMsg;
+      loadingError.value = switch (res) {
+        Error(:final errMsg) => errMsg,
+        _ => null,
+      };
       return false;
     }
   }

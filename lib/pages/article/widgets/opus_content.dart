@@ -1100,12 +1100,6 @@ class OpusContent extends StatelessWidget {
                       ),
                     ],
                   );
-                case "LINK_CARD_TYPE_EVA3_COMMENT":
-                  height = null;
-                  final comment = card.eva3Comment!.info!;
-                  child = Text(
-                    '${comment.linkShowText}:\n${comment.source!.desc}',
-                  );
                 default:
                   throw UnimplementedError(
                     '\nparaType: ${element.paraType},\ncard type: $type',
@@ -1150,8 +1144,6 @@ class OpusContent extends StatelessWidget {
                           card.eva3Opus!.info!.jumpUrl,
                         'LINK_CARD_TYPE_EVA3_TOY' =>
                           card.eva3Toy!.info!.jumpUri,
-                        'LINK_CARD_TYPE_EVA3_COMMENT' =>
-                          card.eva3Comment!.resourceUrl!,
                         _ => null,
                       };
                       if (url != null && url.isNotEmpty) {

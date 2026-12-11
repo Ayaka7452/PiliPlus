@@ -1003,7 +1003,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         ),
       ],
     );
-  }
+  });
 
   Widget manualPlayerWidget(double height) => Obx(() {
     if (!videoDetailController.autoPlay) {
@@ -1724,9 +1724,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     );
   }
 
-    isNested: isNested,
-    heroTag: heroTag,
-  );
 
   // ai总结
   void showAiBottomSheet() {

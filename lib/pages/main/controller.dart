@@ -29,6 +29,9 @@ class MainController extends GetxController
 
   List<NavigationBarType> navigationBars = <NavigationBarType>[];
 
+  /// 首页功能已移除，恒为 false
+  bool get hasHome => false;
+
   RxDouble? barOffset;
   RxBool? showBottomBar;
   late final bool hideBottomBar;

@@ -64,8 +64,7 @@ class ArticlePage extends StatefulWidget {
   State<ArticlePage> createState() => _ArticlePageState();
 }
 
-class _ArticlePageState extends CommonDynPageState<ArticlePage>
-    with DynReplyLocateStateMixin {
+class _ArticlePageState extends CommonDynPageState<ArticlePage> {
   @override
   late final ArticleController controller;
   @override
@@ -152,6 +151,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
               images: controller.images,
               maxWidth: maxWidth,
               opusId: controller.id,
+              reverse: false,
             );
           } else if (modules?.moduleBlocked case final moduleBlocked?) {
             // if (kDebugMode) debugPrint('moduleBlocked');
@@ -168,6 +168,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
               return ArticleOpus(
                 ops: controller.articleData?.ops,
                 maxWidth: maxWidth,
+                reverse: false,
               );
             }
             // if (kDebugMode) debugPrint('html page');
@@ -182,6 +183,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
               );
             } else {
               content = SliverListReverse.separated(
+                reverse: false,
                 itemCount: res.body!.children.length,
                 itemBuilder: (context, index) {
                   return htmlRender(
