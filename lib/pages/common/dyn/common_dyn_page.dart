@@ -1,5 +1,4 @@
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
-import 'package:PiliPlus/models/common/enum_with_label.dart';
 import 'package:PiliPlus/pages/common/dyn/common_dyn_controller.dart';
 import 'package:PiliPlus/pages/common/fab_mixin.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -8,15 +7,6 @@ import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/extension/size_ext.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
-
-enum DynType implements EnumWithLabel {
-  repost('转发'),
-  like('赞');
-
-  @override
-  final String label;
-  const DynType(this.label);
-}
 
 abstract class CommonDynPageState<T extends StatefulWidget> extends State<T>
     with

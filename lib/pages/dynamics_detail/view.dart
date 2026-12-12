@@ -3,13 +3,8 @@ import 'dart:math';
 
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
-import 'package:PiliPlus/common/widgets/flutter/dyn_tab_bar.dart';
-import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/flutter/text_field/controller.dart';
-import 'package:PiliPlus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart';
 import 'package:PiliPlus/common/widgets/pair.dart';
-import 'package:PiliPlus/common/widgets/refresh_indicator.dart';
-import 'package:PiliPlus/common/widgets/scaffold/mini_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_behavior.dart'
     show NoOverscrollIndicator;
@@ -18,12 +13,8 @@ import 'package:PiliPlus/common/widgets/tap_region_surface.dart';
 import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/http/dynamics.dart';
 import 'package:PiliPlus/models/dynamics/result.dart';
-import 'package:PiliPlus/pages/common/dyn/like_list/controller.dart';
-import 'package:PiliPlus/pages/common/dyn/like_list/view.dart';
 import 'package:PiliPlus/pages/common/dyn/common_dyn_page.dart';
 import 'package:PiliPlus/http/loading_state.dart';
-import 'package:PiliPlus/pages/common/dyn/repost_list/controller.dart';
-import 'package:PiliPlus/pages/common/dyn/repost_list/view.dart';
 import 'package:PiliPlus/pages/dynamics/widgets/author_panel.dart';
 import 'package:PiliPlus/pages/dynamics/widgets/dynamic_panel.dart';
 import 'package:PiliPlus/pages/dynamics_create/view.dart';
@@ -49,22 +40,6 @@ class DynamicDetailPage extends StatefulWidget {
 class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage> {
   @override
   late final DynamicDetailController controller;
-  late final DynRepostController _repostController;
-  late final DynLikeController _likeController;
-
-  late final TabController tabController;
-
-  late final RxBool _isRefreshing = false.obs;
-
-  void _stopRefresh() {
-    if (!mounted) return;
-    _isRefreshing.value = false;
-  }
-
-  void _onRefresh(Future<void> future) {
-    _isRefreshing.value = true;
-    future.whenComplete(_stopRefresh);
-  }
 
   @override
   dynamic get arguments => {'item': controller.dynItem};
@@ -75,29 +50,10 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
     final Map args = Get.arguments;
     final item = args['item'] as DynamicItemModel;
     final id = item.idStr.toString();
-    final stat = item.modules.moduleStat;
     controller = Get.putOrFind<DynamicDetailController>(
       () => DynamicDetailController(),
       tag: id,
     );
-    _repostController = Get.putOrFind<DynRepostController>(
-      () => DynRepostController(id, count: stat?.forward?.count ?? -1),
-      tag: id,
-    );
-    _likeController = Get.putOrFind<DynLikeController>(
-      () => DynLikeController(id, count: stat?.like?.count ?? -1),
-      tag: id,
-    );
-    tabController = TabController(
-      length: DynType.values.length,
-      vsync: this,
-    );
-  }
-
-  @override
-  void dispose() {
-    tabController.dispose();
-    super.dispose();
   }
 
   @override
@@ -271,100 +227,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
         },
       ),
     ),
-    actions: isPortrait
-        ? null
-        : [ratioWidget(maxWidth), const SizedBox(width: 16)],
   );
-
-  Widget _buildTabBar() {
-    return SizedBox(
-      height: 40,
-      child: DynTabBar(
-        padding: .zero,
-        // isScrollable: true,
-        indicatorSize: .tab,
-        tabAlignment: .start,
-        controller: tabController,
-        labelPadding: const .symmetric(horizontal: 12),
-        dividerColor: theme.colorScheme.outline.withValues(alpha: 0.1),
-        onTap: (value) {
-          if (!tabController.indexIsChanging) {
-            final positions = PrimaryScrollController.of(context).positions;
-            if (positions.length == 1) {
-              final postion = positions.single;
-              if (postion.pixels >= postion.maxScrollExtent) {
-                postion.jumpTo(postion.pixels);
-              }
-              switch (value) {
-                case 0:
-                  _onRefresh(_repostController.onRefresh());
-                case 1:
-                  _onRefresh(_likeController.onRefresh());
-              }
-            } else if (positions.length > 1) {
-              positions.elementAt(1).jumpTo(0);
-            }
-          }
-        },
-        tabs: DynType.values
-            .map(
-              (e) => Tab(
-                child: Obx(() {
-                  final count = switch (e) {
-                    .repost => _repostController.count.value,
-                    .like => _likeController.count.value,
-                  };
-                  return Text(
-                    '${e.label}${count < 0 ? '' : ' ${NumUtils.numFormat(count)}'}',
-                  );
-                }),
-              ),
-            )
-            .toList(),
-      ),
-    );
-  }
-
-  Widget _buildTabBody([bool isPortrait = true]) {
-    final child = TabBarView(
-      controller: tabController,
-      hitTestBehavior: .translucent,
-      physics: const NeverScrollableScrollPhysics(),
-      horizontalDragGestureRecognizer:
-          CustomHorizontalDragGestureRecognizer.new,
-      children: DynType.values
-          .map(
-            (e) => switch (e) {
-              .repost => DynRepostPage(
-                isPortrait: isPortrait,
-                id: controller.dynItem.idStr,
-                controller: _repostController,
-              ),
-              .like => DynLikePage(
-                isPortrait: isPortrait,
-                id: controller.dynItem.idStr,
-                controller: _likeController,
-              ),
-            },
-          )
-          .toList(),
-    );
-    if (isPortrait) {
-      return Stack(
-        clipBehavior: .none,
-        children: [
-          child,
-          Positioned(
-            left: 0,
-            right: 0,
-            top: displacement,
-            child: RefreshIndicator_(isRefreshing: _isRefreshing),
-          ),
-        ],
-      );
-    }
-    return child;
-  }
 
   Widget _buildDynPanel() {
     return SliverToBoxWithOffsetAdapter(
@@ -388,59 +251,35 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
   Widget _buildPortrait(double padding) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: padding),
-      child: NestedScrollView(
+      child: CustomScrollView(
+        primary: true,
         scrollBehavior: const NoOverscrollIndicator(),
-        headerSliverBuilder: (context, innerBoxIsScrolled) {
-          return [_buildDynPanel()];
-        },
-        body: Column(
-          children: [
-            _buildTabBar(),
-            Expanded(child: _buildTabBody()),
-          ],
-        ),
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.only(bottom: this.padding.bottom + 80),
+            sliver: _buildDynPanel(),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildHorizontal(double padding) {
     padding = padding / 4;
-    final flex = controller.ratio[0].toInt();
-    final flex1 = controller.ratio[1].toInt();
-    final child = Row(
-      children: [
-        Expanded(
-          flex: flex,
-          child: CustomScrollView(
-            primary: true,
-            slivers: [
-              SliverPadding(
-                padding: .only(
-                  left: padding,
-                  bottom: this.padding.bottom + 100,
-                ),
-                sliver: _buildDynPanel(),
-              ),
-            ],
+    return CustomScrollView(
+      primary: true,
+      scrollBehavior: const NoOverscrollIndicator(),
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.only(
+            left: padding,
+            right: padding,
+            bottom: this.padding.bottom + 100,
           ),
-        ),
-        Expanded(
-          flex: flex1,
-          child: Padding(
-            padding: EdgeInsets.only(right: padding),
-            child: MiniScaffold(
-              body: Column(
-                children: [
-                  _buildTabBar(),
-                  Expanded(child: _buildTabBody(false)),
-                ],
-              ),
-            ),
-          ),
+          sliver: _buildDynPanel(),
         ),
       ],
     );
-    return child;
   }
 
   Widget _buildBody() {
