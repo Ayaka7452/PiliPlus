@@ -12,6 +12,12 @@ class DynamicDetailController extends CommonDynController {
   late DynamicItemModel dynItem;
 
   @override
+  void onInit() {
+    super.onInit();
+    dynItem = args['item'];
+  }
+
+  @override
   MentionItem? get mentionItem => dynItem.modules.moduleAuthor?.mentionItem;
 
   Future<LoadingState> onSetPubSetting(bool isPrivate, Object dynId) async {
